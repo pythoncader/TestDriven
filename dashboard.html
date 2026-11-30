@@ -7,6 +7,7 @@
   <style>
     :root {
       --bg: #0b0f19;
+      --body-bg: radial-gradient(circle at top right, #162038 0%, #0b0f19 55%);
       --surface: #111827;
       --surface-2: #182235;
       --border: #243047;
@@ -18,6 +19,8 @@
       --tab-active: #ffffff;
       --popover-bg: #0f172a;
       --bar-bg: #1f2937;
+      --btn-hover-bg: #1e2a42;
+      --danger-hover-text: #fca5a5;
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
@@ -31,8 +34,17 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    [data-theme="light"] .modal,
+    [data-theme="light"] .analysis-modal {
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+    }
+    [data-theme="light"] .brand-badge {
+      box-shadow: none;
+    }
+
     [data-theme="light"] {
       --bg: #f1f5f9;
+      --body-bg: radial-gradient(circle at top right, #dbeafe 0%, #f1f5f9 55%);
       --surface: #ffffff;
       --surface-2: #e2e8f0;
       --border: #cbd5e1;
@@ -44,6 +56,8 @@
       --tab-active: #1d4ed8;
       --popover-bg: #ffffff;
       --bar-bg: #cbd5e1;
+      --btn-hover-bg: #cbd5e1;
+      --danger-hover-text: #b91c1c;
       --green: #047857;
       --green-soft: #d1fae5;
       --amber: #b45309;
@@ -58,7 +72,8 @@
     body {
       margin: 0;
       font-family: var(--font);
-      background: radial-gradient(circle at top right, #162038 0%, var(--bg) 55%);
+      background: var(--body-bg);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
     }
@@ -135,14 +150,14 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn:hover { border-color: var(--accent); background: #1e2a42; }
+    .btn:hover { border-color: var(--accent); background: var(--btn-hover-bg); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #4f46e5);
       border-color: transparent;
       color: #fff;
     }
     .btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, var(--accent), #4f46e5); }
-    .btn-danger:hover { border-color: var(--red); background: var(--red-soft); color: #fca5a5; }
+    .btn-danger:hover { border-color: var(--red); background: var(--red-soft); color: var(--danger-hover-text); }
 
     .modal-backdrop {
       position: fixed;
@@ -358,16 +373,17 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
       position: relative;
-      min-height: 440px;
+      height: auto;
+      min-height: 460px;
+      cursor: grab;
     }
+    .dag-wrap.panning { cursor: grabbing; user-select: none; }
 
     svg#dag-svg {
       display: block;
-      width: 100%;
-      min-width: 720px;
-      height: auto;
     }
 
     .dag-node { cursor: pointer; transition: opacity 0.15s ease; }
@@ -384,6 +400,8 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
+      position: sticky;
+      top: 84px;
     }
 
     .pill {
@@ -616,10 +634,19 @@
             <h2 class="card-title">Exam Prerequisite DAG (Strongly Connected Components)</h2>
             <p class="card-sub">Click any skill node to highlight its prerequisites & downstream skills and inspect its details.</p>
           </div>
-          <div class="legend">
-            <span><span class="legend-dot" style="background:#10b981"></span>Mastery ≥ 70%</span>
-            <span><span class="legend-dot" style="background:#f59e0b"></span>40% – 69%</span>
-            <span><span class="legend-dot" style="background:#ef4444"></span>&lt; 40%</span>
+          <div class="controls-row" style="gap:12px">
+            <select id="dag-scc-jump" class="select" title="Jump to skill" style="padding:5px 10px;font-size:12.5px"></select>
+            <div style="display:inline-flex;align-items:center;gap:4px">
+              <button type="button" class="btn" id="dag-zoom-out" title="Zoom out" style="padding:4px 9px;font-size:13px">−</button>
+              <button type="button" class="btn mono" id="dag-zoom-reset" title="Reset to 100%" style="padding:4px 9px;font-size:12px">100%</button>
+              <button type="button" class="btn" id="dag-zoom-in" title="Zoom in" style="padding:4px 9px;font-size:13px">+</button>
+              <button type="button" class="btn" id="dag-zoom-fit" title="Fit DAG to view" style="padding:4px 9px;font-size:12px">Fit</button>
+            </div>
+            <div class="legend">
+              <span><span class="legend-dot" style="background:#10b981"></span>Mastery ≥ 70%</span>
+              <span><span class="legend-dot" style="background:#f59e0b"></span>40% – 69%</span>
+              <span><span class="legend-dot" style="background:#ef4444"></span>&lt; 40%</span>
+            </div>
           </div>
         </div>
         <div class="dag-layout">
@@ -901,13 +928,17 @@
       </div>
 
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:18px;flex-shrink:0">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
           <span id="analysis-stage-desc" style="font-size:14px;font-weight:550;color:var(--text)">Initializing…</span>
-          <span id="analysis-pct" class="mono" style="font-size:14px;font-weight:700;color:var(--accent)">0%</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span id="analysis-pct" class="mono" style="font-size:14px;font-weight:700;color:var(--accent)">0%</span>
+            <button type="button" class="btn" id="analysis-steps-toggle" title="Show/hide all steps taken" style="padding:3px 9px;font-size:12px;line-height:1.2">▾</button>
+          </div>
         </div>
         <div class="bar-bg" style="width:100%;height:14px;margin:0">
           <div id="analysis-progress-fill" class="bar-fill" style="width:0%;background:linear-gradient(90deg, var(--accent), var(--cyan));transition:width 0.45s ease"></div>
         </div>
+        <ul id="analysis-steps-list" style="display:none;margin:12px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);padding-top:10px"></ul>
       </div>
 
       <div id="analysis-findings" style="flex:1;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:12px"></div>
@@ -1018,6 +1049,16 @@
       return (qList || []).map(q =>
         `<a class="q-link" onclick="event.stopPropagation(); jumpToQuestion('${escapeHtml(q)}')">${escapeHtml(q)}</a>`
       ).join(", ");
+    }
+
+    function jumpToScc(sccId) {
+      if (!sccId) return;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "dag"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-dag"));
+      selectScc(sccId);
+      setTimeout(() => scrollDagToNode(sccId), 30);
+      const jumpSel = document.getElementById("dag-scc-jump");
+      if (jumpSel) jumpSel.value = sccId;
     }
 
     async function loadData(preferExamId = null) {
@@ -1144,7 +1185,7 @@
       const topicChips = sccs.map(s => {
         const cleanTitle = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
         const col = masteryColor(s.mastery_rate);
-        return `<span class="pill ${col.pill}" style="margin:3px">${escapeHtml(s.scc_id)}: ${escapeHtml(cleanTitle)} (${(s.mastery_rate * 100).toFixed(0)}%)</span>`;
+        return `<span class="pill ${col.pill}" style="margin:3px;cursor:pointer" title="View ${escapeHtml(s.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(s.scc_id)}')">${escapeHtml(s.scc_id)}: ${escapeHtml(cleanTitle)} (${(s.mastery_rate * 100).toFixed(0)}%)</span>`;
       }).join(" ");
 
       let topTrapHtml = "No strong systematic wrong-answer trap crossed the threshold on this test.";
@@ -1182,9 +1223,9 @@
           <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">3. Prerequisite Chain & Where to Focus Teaching</h4>
           <p style="margin:0;font-size:13.5px;color:var(--text);line-height:1.6">
             The prerequisite DAG starts with <strong>${foundations.length} foundational skill${foundations.length === 1 ? "" : "s"}</strong>
-            (${foundations.map(f => `<code>${escapeHtml(f.scc_id)}</code>`).join(", ") || "none"}) and orders all ${sccs.length} skills so prerequisites come before dependent topics.
+            (${foundations.map(f => `<a class="q-link mono" onclick="jumpToScc('${escapeHtml(f.scc_id)}')">${escapeHtml(f.scc_id)}</a>`).join(", ") || "none"}) and orders all ${sccs.length} skills so prerequisites come before dependent topics.
             ${bottlenecks.length
-              ? `<br/>• <strong>Top Teaching Bottleneck${bottlenecks.length > 1 ? "s" : ""}:</strong> ${bottlenecks.slice(0, 3).map(b => `<strong>${escapeHtml(b.scc_id)}</strong> (${escapeHtml((b.skill_title || "").replace(/\s*\[.*?\]\s*$/, ""))}, ${(b.mastery_rate * 100).toFixed(1)}% mastery, unlocks ${b.downstream_impact} downstream skills)`).join("; ")}.`
+              ? `<br/>• <strong>Top Teaching Bottleneck${bottlenecks.length > 1 ? "s" : ""}:</strong> ${bottlenecks.slice(0, 3).map(b => `<a class="q-link" onclick="jumpToScc('${escapeHtml(b.scc_id)}')"><strong>${escapeHtml(b.scc_id)}</strong></a> (${escapeHtml((b.skill_title || "").replace(/\s*\[.*?\]\s*$/, ""))}, ${(b.mastery_rate * 100).toFixed(1)}% mastery, unlocks ${b.downstream_impact} downstream skills)`).join("; ")}.`
               : `<br/>• All foundational skills with multiple downstream dependencies are at or above the 70% readiness threshold.`}
           </p>
         </div>
@@ -1238,17 +1279,57 @@
       `).join("");
     }
 
+    let dagBaseWidth = 860;
+    let dagBaseHeight = 500;
+    let dagZoom = 1.0;
+    let dagPositions = {};
+    let dagTierRows = [];
+    let dagNodeW = 190, dagNodeH = 62, dagGapX = 28, dagGapY = 64, dagPadY = 28;
+
+    function applyDagZoom(newZoom) {
+      const svg = document.getElementById("dag-svg");
+      dagZoom = Math.min(2.2, Math.max(0.45, newZoom));
+      svg.setAttribute("width", Math.round(dagBaseWidth * dagZoom));
+      svg.setAttribute("height", Math.round(dagBaseHeight * dagZoom));
+      const resetBtn = document.getElementById("dag-zoom-reset");
+      if (resetBtn) resetBtn.textContent = Math.round(dagZoom * 100) + "%";
+    }
+
+    function fitDagToView() {
+      const wrap = document.querySelector(".dag-wrap");
+      if (!wrap || !dagBaseWidth) return;
+      const availW = Math.max(300, wrap.clientWidth - 16);
+      applyDagZoom(Math.min(1.15, availW / dagBaseWidth));
+    }
+
+    function scrollDagToNode(sccId) {
+      const wrap = document.querySelector(".dag-wrap");
+      const p = dagPositions[sccId];
+      if (!wrap || !p) return;
+      const targetX = (p.x + 95) * dagZoom - wrap.clientWidth / 2;
+      const targetY = (p.y + 31) * dagZoom - wrap.clientHeight / 2;
+      wrap.scrollTo({ left: Math.max(0, targetX), top: Math.max(0, targetY), behavior: "smooth" });
+    }
+
     function renderDag(data) {
       const svg = document.getElementById("dag-svg");
       const sccs = data.scc_micro_skills || [];
       const edges = data.prerequisite_dag_edges || [];
+
+      const jumpSel = document.getElementById("dag-scc-jump");
+      if (jumpSel) {
+        jumpSel.innerHTML = `<option value="">Jump to skill…</option>` + sccs.map(s => {
+          const clean = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+          return `<option value="${escapeHtml(s.scc_id)}">${escapeHtml(s.scc_id)}: ${escapeHtml(clean)}</option>`;
+        }).join("");
+      }
 
       if (!sccs.length) {
         svg.innerHTML = "";
         return;
       }
 
-      // Group by dag_tier
+      // Group by dag_tier and wrap wide tiers (max 4 per row) so labels stay readable
       const tiers = new Map();
       for (const s of sccs) {
         const t = s.dag_tier || 1;
@@ -1257,23 +1338,27 @@
       }
       const sortedTiers = [...tiers.keys()].sort((a, b) => a - b);
 
-      const nodeW = 190, nodeH = 62, gapX = 28, gapY = 64, padX = 30, padY = 28;
-      const maxCols = Math.max(...sortedTiers.map(t => tiers.get(t).length));
-      const width = Math.max(760, maxCols * (nodeW + gapX) - gapX + padX * 2);
-      const height = sortedTiers.length * (nodeH + gapY) - gapY + padY * 2;
-
-      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const nodeW = 205, nodeH = 62, gapX = 96, gapY = 18, padX = 28, padY = 24;
+      const maxRowsInTier = Math.max(...sortedTiers.map(t => tiers.get(t).length));
+      const width = Math.max(760, sortedTiers.length * (nodeW + gapX) - gapX + padX * 2);
+      const height = Math.max(460, maxRowsInTier * (nodeH + gapY) - gapY + padY * 2);
 
       const pos = {};
-      sortedTiers.forEach((tier, rowIdx) => {
+      sortedTiers.forEach((tier, colIdx) => {
         const items = tiers.get(tier);
-        const rowWidth = items.length * (nodeW + gapX) - gapX;
-        const startX = (width - rowWidth) / 2;
-        const y = padY + rowIdx * (nodeH + gapY);
-        items.forEach((s, colIdx) => {
-          pos[s.scc_id] = { x: startX + colIdx * (nodeW + gapX), y };
+        const colHeight = items.length * (nodeH + gapY) - gapY;
+        const startY = (height - colHeight) / 2;
+        const x = padX + colIdx * (nodeW + gapX);
+        items.forEach((s, rowIdx) => {
+          pos[s.scc_id] = { x, y: startY + rowIdx * (nodeH + gapY) };
         });
       });
+
+      dagBaseWidth = width;
+      dagBaseHeight = height;
+      dagPositions = pos;
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      fitDagToView();
 
       let html = `
         <defs>
@@ -1286,15 +1371,15 @@
         </defs>
       `;
 
-      // Edges
+      // Edges (Left-to-Right)
       edges.forEach(([u, v]) => {
         const p1 = pos[u], p2 = pos[v];
         if (!p1 || !p2) return;
-        const x1 = p1.x + nodeW / 2, y1 = p1.y + nodeH;
-        const x2 = p2.x + nodeW / 2, y2 = p2.y;
-        const cy = (y1 + y2) / 2;
+        const x1 = p1.x + nodeW, y1 = p1.y + nodeH / 2;
+        const x2 = p2.x, y2 = p2.y + nodeH / 2;
+        const cx = (x1 + x2) / 2;
         html += `<path class="dag-edge" data-u="${escapeHtml(u)}" data-v="${escapeHtml(v)}"
-          d="M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}"
+          d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}"
           fill="none" stroke="var(--edge)" stroke-width="1.5" marker-end="url(#arrow)" />`;
       });
 
@@ -1382,14 +1467,14 @@
         `;
         for (const item of items) {
           const title = (item.skill_title || item.scc_id).replace(/\s*\[.*?\]\s*$/, "");
-          const prereqs = (item.prerequisites || []).map(p => `<span class="pill pill-accent">${escapeHtml(p.scc_id)}</span>`).join(" ");
-          const unlocks = (item.unlocks || []).map(u => `<span class="pill pill-green">${escapeHtml(u.scc_id)}</span>`).join(" ");
+          const prereqs = (item.prerequisites || []).map(p => `<span class="pill pill-accent" style="cursor:pointer" title="View ${escapeHtml(p.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(p.scc_id)}')">${escapeHtml(p.scc_id)}</span>`).join(" ");
+          const unlocks = (item.unlocks || []).map(u => `<span class="pill pill-green" style="cursor:pointer" title="View ${escapeHtml(u.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(u.scc_id)}')">${escapeHtml(u.scc_id)}</span>`).join(" ");
           const col = masteryColor(item.mastery_rate || 0);
           html += `
             <div class="step-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                  <span class="pill pill-accent">Step ${item.order} • ${escapeHtml(item.scc_id)}</span>
+                  <span class="pill pill-accent" style="cursor:pointer" title="View ${escapeHtml(item.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(item.scc_id)}')">Step ${item.order} • ${escapeHtml(item.scc_id)}</span>
                   <strong style="font-size:15px">${escapeHtml(title)}</strong>
                   <span class="mono" style="color:var(--muted)">[${renderQuestionLinks(item.questions || [])}]</span>
                 </div>
@@ -1453,8 +1538,8 @@
           <span style="color:var(--muted)">${escapeHtml(scc.inferred_misconception || "No dominant distractor trap detected.")}</span>
         </div>
         <div style="font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px">
-          <div><strong>Prerequisites:</strong> ${prereqs.length ? prereqs.map(p => `<span class="mono">${escapeHtml(p)}</span>`).join(", ") : "None (Foundation)"}</div>
-          <div style="margin-top:4px"><strong>Unlocks:</strong> ${unlocks.length ? unlocks.map(u => `<span class="mono">${escapeHtml(u)}</span>`).join(", ") : "Terminal skill"}</div>
+          <div><strong>Prerequisites:</strong> ${prereqs.length ? prereqs.map(p => `<a class="q-link mono" onclick="selectScc('${escapeHtml(p)}'); scrollDagToNode('${escapeHtml(p)}')">${escapeHtml(p)}</a>`).join(", ") : "None (Foundation)"}</div>
+          <div style="margin-top:4px"><strong>Unlocks:</strong> ${unlocks.length ? unlocks.map(u => `<a class="q-link mono" onclick="selectScc('${escapeHtml(u)}'); scrollDagToNode('${escapeHtml(u)}')">${escapeHtml(u)}</a>`).join(", ") : "Terminal skill"}</div>
         </div>
       `;
     }
@@ -1484,7 +1569,7 @@
         const pct = (s.mastery_rate * 100).toFixed(1);
         const title = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
         return `
-          <tr style="cursor:pointer" onclick="selectScc('${escapeHtml(s.scc_id)}')">
+          <tr style="cursor:pointer" onclick="selectScc('${escapeHtml(s.scc_id)}'); scrollDagToNode('${escapeHtml(s.scc_id)}')">
             <td class="mono"><strong>${escapeHtml(s.scc_id)}</strong></td>
             <td>Tier ${s.dag_tier || 1}</td>
             <td>${escapeHtml(title)}</td>
@@ -1531,7 +1616,7 @@
               <div class="mono"><strong>${escapeHtml(it.question_id)}</strong></div>
               ${it.question_text ? `<div style="font-size:11.5px;color:var(--muted);max-width:240px">${escapeHtml(it.question_text)}</div>` : ""}
             </td>
-            <td class="mono">${escapeHtml(it.scc_id || "—")}</td>
+            <td class="mono">${it.scc_id ? `<a class="q-link" title="View ${escapeHtml(it.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(it.scc_id)}')">${escapeHtml(it.scc_id)}</a>` : "—"}</td>
             <td class="mono"><span class="pill pill-green">${escapeHtml(it.correct_option)}</span></td>
             <td style="white-space:nowrap">
               <span class="bar-bg"><span class="bar-fill" style="width:${passPct}%;background:${col.hex}"></span></span>
@@ -1576,7 +1661,7 @@
               <strong class="mono">${escapeHtml(it.question_id)}</strong>
               ${it.question_text ? `<div style="font-size:12px;color:var(--muted);max-width:260px">${escapeHtml(it.question_text)}</div>` : ""}
             </td>
-            <td class="mono">${escapeHtml(it.scc_id || "—")}</td>
+            <td class="mono">${it.scc_id ? `<a class="q-link" title="View ${escapeHtml(it.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(it.scc_id)}')">${escapeHtml(it.scc_id)}</a>` : "—"}</td>
             <td class="mono"><strong>${escapeHtml(it.correct_option)}</strong></td>
             <td style="white-space:nowrap">
               <span class="bar-bg"><span class="bar-fill" style="width:${pct}%;background:${col.hex}"></span></span>
@@ -1763,7 +1848,7 @@
                     ${(sh.skills || []).map(sk => {
                       const c = masteryColor(sk.mastery);
                       const clean = (sk.skill_title || sk.scc_id).replace(/\s*\[.*?\]\s*$/, "");
-                      return `<span class="pill ${c.pill}" style="margin:2px">${escapeHtml(sk.scc_id)} (${escapeHtml(clean.slice(0, 18))}): ${(sk.mastery * 100).toFixed(0)}%</span>`;
+                      return `<span class="pill ${c.pill}" style="margin:2px;cursor:pointer" title="View ${escapeHtml(sk.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(sk.scc_id)}')">${escapeHtml(sk.scc_id)} (${escapeHtml(clean.slice(0, 18))}): ${(sk.mastery * 100).toFixed(0)}%</span>`;
                     }).join("")}
                   </div>
                 `).join("")}
@@ -1776,7 +1861,7 @@
       const steps = (s.study_path || []).map(st => `
         <div class="step-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-            <span class="pill pill-accent">Step ${st.step} • ${escapeHtml(st.scc_id)}</span>
+            <span class="pill pill-accent" style="cursor:pointer" title="View ${escapeHtml(st.scc_id)} in DAG" onclick="jumpToScc('${escapeHtml(st.scc_id)}')">Step ${st.step} • ${escapeHtml(st.scc_id)}</span>
             <span class="mono" style="color:var(--muted)">Focus: ${(st.focus_questions || []).length ? renderQuestionLinks(st.focus_questions) : "None"}</span>
           </div>
           <h4 style="margin:0 0 6px;font-size:15px">${escapeHtml(st.topic_title)}</h4>
@@ -1985,6 +2070,47 @@
       });
     });
 
+    document.getElementById("dag-zoom-in").addEventListener("click", () => applyDagZoom(dagZoom + 0.15));
+    document.getElementById("dag-zoom-out").addEventListener("click", () => applyDagZoom(dagZoom - 0.15));
+    document.getElementById("dag-zoom-reset").addEventListener("click", () => applyDagZoom(1.0));
+    document.getElementById("dag-zoom-fit").addEventListener("click", fitDagToView);
+    document.getElementById("dag-scc-jump").addEventListener("change", (e) => {
+      if (e.target.value) {
+        selectScc(e.target.value);
+        scrollDagToNode(e.target.value);
+      }
+    });
+
+    // Drag-to-pan & Ctrl/Cmd+wheel zoom inside the DAG container
+    const dagWrapEl = document.querySelector(".dag-wrap");
+    let isPanning = false, panStartX = 0, panStartY = 0, panScrollL = 0, panScrollT = 0;
+    dagWrapEl.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".dag-node, .q-svg-link, .metric-info")) return;
+      isPanning = true;
+      dagWrapEl.classList.add("panning");
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panScrollL = dagWrapEl.scrollLeft;
+      panScrollT = dagWrapEl.scrollTop;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isPanning) return;
+      dagWrapEl.scrollLeft = panScrollL - (e.clientX - panStartX);
+      dagWrapEl.scrollTop = panScrollT - (e.clientY - panStartY);
+    });
+    window.addEventListener("mouseup", () => {
+      if (isPanning) {
+        isPanning = false;
+        dagWrapEl.classList.remove("panning");
+      }
+    });
+    dagWrapEl.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        applyDagZoom(dagZoom + (e.deltaY < 0 ? 0.1 : -0.1));
+      }
+    }, { passive: false });
+
     document.getElementById("scc-search").addEventListener("input", () => { if (reportData) renderSccTable(reportData); });
     document.getElementById("items-search").addEventListener("input", () => { if (reportData) renderItemAnalysis(reportData); });
     document.getElementById("teaching-search").addEventListener("input", () => { if (reportData) renderTeachingSequence(reportData); });
@@ -2114,6 +2240,13 @@
     document.getElementById("cancel-upload-btn").addEventListener("click", closeUploadModal);
 
     const analysisOverlay = document.getElementById("analysis-overlay");
+    const analysisStepsList = document.getElementById("analysis-steps-list");
+    const analysisStepsToggle = document.getElementById("analysis-steps-toggle");
+    analysisStepsToggle.addEventListener("click", () => {
+      const open = analysisStepsList.style.display !== "none";
+      analysisStepsList.style.display = open ? "none" : "block";
+      analysisStepsToggle.textContent = open ? "▾" : "▴";
+    });
     document.getElementById("close-analysis-btn").addEventListener("click", () => {
       analysisOverlay.classList.remove("open");
     });
@@ -2159,6 +2292,9 @@
         titleEl.textContent = `Analyzing "${name}"…`;
         subEl.textContent = "Discovering skills, prerequisite chains, and student misconceptions in real time.";
         findingsEl.innerHTML = "";
+        analysisStepsList.innerHTML = "";
+        analysisStepsList.style.display = "none";
+        analysisStepsToggle.textContent = "▾";
         fillEl.style.width = "4%";
         pctEl.textContent = "4%";
 
@@ -2186,22 +2322,31 @@
           findingsEl.scrollTop = findingsEl.scrollHeight;
         };
 
+        const takenSteps = [];
+        const updateStepsDropdown = (markAllDone = false) => {
+          analysisStepsList.innerHTML = takenSteps.map((txt, i) => {
+            const done = markAllDone || i < takenSteps.length - 1;
+            return `<li style="color:${done ? "var(--green)" : "var(--text)"}">${done ? "✓ " : "▶ "}${escapeHtml(txt)}</li>`;
+          }).join("");
+        };
+        const advanceStage = (pct, text) => {
+          stageDescEl.textContent = text;
+          fillEl.style.width = pct + "%";
+          pctEl.textContent = pct + "%";
+          takenSteps.push(text);
+          updateStepsDropdown(false);
+        };
+
         // Stage 1
-        stageDescEl.textContent = "Step 1/6 — Reading student answer sheets and grading against the answer key…";
-        fillEl.style.width = "16%";
-        pctEl.textContent = "16%";
+        advanceStage(16, "Step 1/6 — Reading student answer sheets and grading against the answer key…");
         await sleep(1150);
 
         // Stage 2
-        stageDescEl.textContent = "Step 2/6 — Computing conditional mastery, Lift, and Phi association across all question pairs…";
-        fillEl.style.width = "34%";
-        pctEl.textContent = "34%";
+        advanceStage(34, "Step 2/6 — Computing conditional mastery, Lift, and Phi association across all question pairs…");
         await sleep(1250);
 
         // Stage 3
-        stageDescEl.textContent = "Step 3/6 — Grouping mutually implying questions into Strongly Connected Components (skills)…";
-        fillEl.style.width = "52%";
-        pctEl.textContent = "52%";
+        advanceStage(52, "Step 3/6 — Grouping mutually implying questions into Strongly Connected Components (skills)…");
         await sleep(1250);
 
         // Wait for backend if not done yet, then reveal real findings step by step!
@@ -2227,9 +2372,7 @@
         `);
 
         // Stage 4
-        stageDescEl.textContent = "Step 4/6 — Condensing prerequisite DAG and summarizing discovered skills…";
-        fillEl.style.width = "70%";
-        pctEl.textContent = "70%";
+        advanceStage(70, "Step 4/6 — Condensing prerequisite DAG and summarizing discovered skills…");
         await sleep(1150);
 
         const topicPills = sccs.map(s => {
@@ -2249,9 +2392,7 @@
         `);
 
         // Stage 5
-        stageDescEl.textContent = "Step 5/6 — Mining distractor misconception traps & co-error rules…";
-        fillEl.style.width = "86%";
-        pctEl.textContent = "86%";
+        advanceStage(86, "Step 5/6 — Mining distractor misconception traps & co-error rules…");
         await sleep(1150);
 
         let trapText = "No strong systematic wrong-answer trap crossed the threshold.";
@@ -2266,9 +2407,7 @@
         `);
 
         // Stage 6
-        stageDescEl.textContent = "Step 6/6 — Calibrating IRT ability (θ), clustering cohorts, and building study plans…";
-        fillEl.style.width = "96%";
-        pctEl.textContent = "96%";
+        advanceStage(96, "Step 6/6 — Calibrating IRT ability (θ), clustering cohorts, and building study plans…");
         await sleep(1100);
 
         const clusters = Object.entries(report.clusters || {}).sort((a, b) => b[1].count - a[1].count);
@@ -2284,6 +2423,7 @@
 
         fillEl.style.width = "100%";
         pctEl.textContent = "100%";
+        updateStepsDropdown(true);
         stageDescEl.textContent = "Analysis complete! Click the ✕ button in the top right to explore the full dashboard.";
         titleEl.textContent = `Analysis Complete: ${name}`;
         subEl.textContent = "Everything is saved. Close this window with ✕ at the top right whenever you're ready.";
