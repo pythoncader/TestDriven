@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Psychometrics & Knowledge Tracing Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #182235;
+      --border: #243047;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --accent-text: #a5b4fc;
+      --tab-active: #ffffff;
+      --popover-bg: #0f172a;
+      --bar-bg: #1f2937;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --cyan: #06b6d4;
+      --radius: 12px;
+      --edge: #475569;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --accent-text: #1e40af;
+      --tab-active: #1d4ed8;
+      --popover-bg: #ffffff;
+      --bar-bg: #cbd5e1;
+      --green: #047857;
+      --green-soft: #d1fae5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --cyan: #0369a1;
+      --edge: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top right, #162038 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: white;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); background: #1e2a42; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, var(--accent), #4f46e5); }
+    .btn-danger:hover { border-color: var(--red); background: var(--red-soft); color: #fca5a5; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 500px;
+      padding: 22px;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.18);
+    }
+    .analysis-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(1060px, 94vw);
+      height: min(88vh, 800px);
+      padding: 26px 28px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .close-square-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+    .close-square-btn:hover {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .live-finding {
+      animation: fadeSlideUp 0.35s ease forwards;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .form-group input[type="text"], .form-group input[type="file"] { width: 100%; }
+    .dropzone {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 8px;
+      background: var(--bg);
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dropzone.has-file {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+    .dropzone-title { font-size: 13.5px; font-weight: 550; color: var(--text); }
+    .dropzone-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .irt-info, .metric-info {
+      cursor: help;
+      text-decoration: underline dotted rgba(165, 180, 252, 0.55);
+      text-underline-offset: 3px;
+    }
+    .irt-popover {
+      position: fixed;
+      z-index: 80;
+      max-width: 310px;
+      background: var(--popover-bg);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+      display: none;
+      pointer-events: auto;
+    }
+    .irt-popover.open { display: block; }
+    .irt-popover h4 { margin: 0 0 6px; font-size: 13px; color: var(--accent-text); }
+    .irt-popover ul { margin: 6px 0 0; padding-left: 16px; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 550;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--tab-active);
+      border-bottom-color: var(--accent);
+    }
+
+    .panel { display: none; padding-bottom: 48px; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* DAG layout */
+    .dag-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .dag-layout { grid-template-columns: 1fr; }
+    }
+
+    .dag-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: auto;
+      position: relative;
+      min-height: 440px;
+    }
+
+    svg#dag-svg {
+      display: block;
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+    }
+
+    .dag-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .dag-node rect { transition: stroke-width 0.15s ease, filter 0.15s ease; }
+    .dag-node:hover rect { filter: brightness(0.98); }
+    .dag-node.selected rect { stroke: var(--text) !important; stroke-width: 2.4px !important; }
+    .dag-node.dimmed { opacity: 0.25; }
+    .dag-edge { transition: opacity 0.15s ease, stroke 0.15s ease; }
+    .dag-edge.dimmed { opacity: 0.15; }
+    .dag-edge.highlighted { stroke: var(--accent) !important; stroke-width: 2.2px !important; opacity: 1 !important; }
+
+    .detail-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent-text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    th[data-sort-table] {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th[data-sort-table]:hover { color: var(--text); }
+    .sort-arrow {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10px;
+      color: var(--accent);
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+    .q-link {
+      color: var(--accent-text);
+      text-decoration: underline dotted currentColor;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .q-link:hover { color: var(--text); text-decoration-style: solid; }
+    .q-svg-link { cursor: pointer; }
+    .q-svg-link:hover { fill: var(--accent-text); text-decoration: underline; }
+    tr.row-highlight td { background: var(--accent-soft) !important; }
+
+    .bar-bg {
+      width: 110px;
+      height: 8px;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .bar-fill { display: block; height: 100%; border-radius: 999px; }
+
+    /* Sub-tabs & filters */
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .input, .select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .controls-row .input { width: clamp(280px, 32vw, 400px); max-width: 100%; }
+    .controls-row .input { width: clamp(280px, 32vw, 400px); max-width: 100%; }
+
+    .subtab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .subtab-btn:hover { background: var(--surface-2); }
+    .subtab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Cohort grid */
+    .cohort-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .cohort-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    /* Student list */
+    .student-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .student-grid { grid-template-columns: 1fr; }
+    }
+
+    .student-list {
+      max-height: 580px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .student-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .student-item:hover { background: rgba(99, 102, 241, 0.08); }
+    .student-item.active { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">KT</div>
+        <div>
+          <h1>Exam Psychometrics & Knowledge Tracing</h1>
+          <p id="header-subtitle">Loading diagnostic_report.json…</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="exam-selector" class="select" title="Select saved exam"></select>
+        <button class="btn btn-danger" id="delete-exam-btn" title="Delete selected test">Delete Test</button>
+        <button class="btn btn-primary" id="open-upload-btn">+ Upload New Test</button>
+        <label class="btn" for="file-upload">Load JSON</label>
+        <input id="file-upload" type="file" accept=".json" style="display:none" />
+        <button class="btn" id="reload-btn">Reload</button>
+        <button class="btn" id="theme-toggle-btn" title="Toggle Dark / Light theme" aria-label="Toggle theme" style="display:inline-flex;align-items:center;justify-content:center;padding:7px 9px"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="dag">Prerequisite DAG & Skills</button>
+      <button class="tab-btn" data-tab="insights">Test Summary & Insights</button>
+      <button class="tab-btn" data-tab="teaching">Teaching & Learning Order</button>
+      <button class="tab-btn" data-tab="items">Question Analysis</button>
+      <button class="tab-btn" data-tab="rules">Misconceptions & Rules</button>
+      <button class="tab-btn" data-tab="cohorts">Student Cohorts</button>
+      <button class="tab-btn" data-tab="students">Student Study Plans</button>
+      <button class="tab-btn" data-tab="progress">Overall Student Progress</button>
+    </nav>
+
+    <!-- TAB 1: DAG & SKILLS -->
+    <section class="panel active" id="panel-dag">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Exam Prerequisite DAG (Strongly Connected Components)</h2>
+            <p class="card-sub">Click any skill node to highlight its prerequisites & downstream skills and inspect its details.</p>
+          </div>
+          <div class="legend">
+            <span><span class="legend-dot" style="background:#10b981"></span>Mastery ≥ 70%</span>
+            <span><span class="legend-dot" style="background:#f59e0b"></span>40% – 69%</span>
+            <span><span class="legend-dot" style="background:#ef4444"></span>&lt; 40%</span>
+          </div>
+        </div>
+        <div class="dag-layout">
+          <div class="dag-wrap">
+            <svg id="dag-svg"></svg>
+          </div>
+          <div class="detail-box" id="scc-detail">
+            <div class="empty-state" style="padding:24px 8px">
+              Select a node in the DAG to inspect its questions, mastery rate, and diagnosed misconception.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Micro-Skill Breakdown</h2>
+            <p class="card-sub">All discovered SCCs in topological prerequisite order.</p>
+          </div>
+          <div class="controls-row">
+            <input id="scc-search" class="input" type="text" placeholder="Search SCC, skill, or question (e.g. Q07)…" />
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="scc" data-sort-col="scc_id">SCC<span class="sort-arrow"></span></th>
+                <th data-sort-table="scc" data-sort-col="dag_tier">Tier<span class="sort-arrow"></span></th>
+                <th data-sort-table="scc" data-sort-col="topic_summary">Skill Title<span class="sort-arrow"></span></th>
+                <th data-sort-table="scc" data-sort-col="questions">Questions<span class="sort-arrow"></span></th>
+                <th data-sort-table="scc" data-sort-col="mastery_rate"><span class="metric-info" data-metric="mastery">Class Mastery</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="scc" data-sort-col="difficulty"><span class="metric-info" data-metric="difficulty">Difficulty</span><span class="sort-arrow"></span></th>
+              </tr>
+            </thead>
+            <tbody id="scc-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1A: TEST SUMMARY & INSIGHTS -->
+    <section class="panel" id="panel-insights">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="insights-title">What This Test Analysis Found</h2>
+            <p class="card-sub">A plain-English walkthrough of how the pipeline analyzed this exam, the topics it discovered, and the biggest takeaways.</p>
+          </div>
+        </div>
+        <div id="insights-content"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: TEACHING & LEARNING ORDER -->
+    <section class="panel" id="panel-teaching">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recommended Teaching & Learning Sequence</h2>
+            <p class="card-sub">Concepts ordered by prerequisite phase so foundational skills are taught and mastered before dependent topics.</p>
+          </div>
+          <div class="controls-row">
+            <input id="teaching-search" class="input" type="text" placeholder="Search skill, question, or priority (e.g. Bottleneck)…" />
+          </div>
+        </div>
+        <div id="teaching-sequence-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1C: ITEM ANALYSIS -->
+    <section class="panel" id="panel-items">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Question Analysis</h2>
+            <p class="card-sub">Per-question pass rate, point-biserial discrimination (r<sub>pb</sub>), and distractor option breakdown.</p>
+          </div>
+          <div class="controls-row">
+            <input id="items-search" class="input" type="text" placeholder="Search question, skill, or text…" />
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="items" data-sort-col="question_id">Question<span class="sort-arrow"></span></th>
+                <th data-sort-table="items" data-sort-col="scc_id">Skill<span class="sort-arrow"></span></th>
+                <th data-sort-table="items" data-sort-col="correct_option">Key<span class="sort-arrow"></span></th>
+                <th data-sort-table="items" data-sort-col="correct_rate"><span class="metric-info" data-metric="mastery">Pass Rate</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="items" data-sort-col="point_biserial"><span class="metric-info" data-metric="pbis">Point-Biserial</span><span class="sort-arrow"></span></th>
+                <th>Option Breakdown</th>
+              </tr>
+            </thead>
+            <tbody id="items-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ASSOCIATION RULES -->
+    <section class="panel" id="panel-rules">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Association Rules</h2>
+            <p class="card-sub">Systematic distractor traps, co-mastery links, and shared error blindspots.</p>
+          </div>
+          <div class="controls-row">
+            <input id="rules-search" class="input" type="text" placeholder="Search question or option (e.g. Q07_Opt_B)…" />
+            <button class="subtab-btn active" data-rule-type="distractor_rules">Distractor Misconceptions</button>
+            <button class="subtab-btn" data-rule-type="question_mastery_rules">Question Co-Mastery</button>
+            <button class="subtab-btn" data-rule-type="question_error_rules">Question Co-Error</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="rules" data-sort-col="antecedent">If Student Has / Picks (Antecedent)<span class="sort-arrow"></span></th>
+                <th data-sort-table="rules" data-sort-col="consequent">Then Also (Consequent)<span class="sort-arrow"></span></th>
+                <th data-sort-table="rules" data-sort-col="support"><span class="metric-info" data-metric="support">Support</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="rules" data-sort-col="confidence"><span class="metric-info" data-metric="confidence">Confidence</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="rules" data-sort-col="lift"><span class="metric-info" data-metric="lift">Lift</span><span class="sort-arrow"></span></th>
+              </tr>
+            </thead>
+            <tbody id="rules-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COHORTS -->
+    <section class="panel" id="panel-cohorts">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Student Cohort Archetypes</h2>
+            <p class="card-sub">KMeans segmentation across <span class="irt-info">IRT ability (θ)</span>, skill mastery, and distractor patterns.</p>
+          </div>
+          <div class="controls-row">
+            <input id="cohort-search" class="input" type="text" placeholder="Search cohort or bottleneck…" />
+          </div>
+        </div>
+        <div class="cohort-grid" id="cohort-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STUDENT STUDY PLANS -->
+    <section class="panel" id="panel-students">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Personalized Student Study Plans</h2>
+            <p class="card-sub">Prerequisite-ordered remediation steps per student.</p>
+          </div>
+          <div class="controls-row">
+            <input id="student-search" class="input" type="text" placeholder="Search Student ID (e.g. Student_001)…" />
+            <select id="cohort-filter" class="select">
+              <option value="ALL">All Cohorts</option>
+            </select>
+          </div>
+        </div>
+        <div class="student-grid">
+          <div class="student-list" id="student-list"></div>
+          <div id="student-detail">
+            <div class="empty-state">Select a student from the list to view their study plan.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: OVERALL PROGRESS ACROSS EXAMS -->
+    <section class="panel" id="panel-progress">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Overall Student Metrics & Cross-Exam Progress</h2>
+            <p class="card-sub">Tracks every student across all uploaded tests.</p>
+          </div>
+          <div class="controls-row">
+            <input id="progress-search" class="input" type="text" placeholder="Search Student ID…" />
+          </div>
+        </div>
+        <div class="kpi-grid" id="progress-kpis" style="margin-top:0"></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="progress" data-sort-col="display_name">Student<span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="student_id">ID<span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="exams_taken">Exams Taken<span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="avg_accuracy"><span class="metric-info" data-metric="test_score">Avg Score</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="latest_accuracy"><span class="metric-info" data-metric="test_score">Latest Score</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="accuracy_delta"><span class="metric-info" data-metric="delta">Progress (Δ)</span><span class="sort-arrow"></span></th>
+                <th data-sort-table="progress" data-sort-col="avg_theta"><span class="irt-info" data-metric="irt">Avg Ability (θ)</span><span class="sort-arrow"></span></th>
+              </tr>
+            </thead>
+            <tbody id="progress-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- UPLOAD NEW TEST MODAL -->
+  <div class="modal-backdrop" id="upload-modal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h2 style="margin:0;font-size:17px">Upload & Analyze New Test</h2>
+        <button class="btn" id="close-upload-btn" style="padding:4px 10px">✕</button>
+      </div>
+      <form id="upload-form">
+        <div class="form-group">
+          <label for="upload-name">Test Name</label>
+          <input id="upload-name" class="input" type="text" placeholder="e.g. Midterm 1 — Algebra" required />
+        </div>
+        <div class="form-group">
+          <label for="upload-format">CSV Format</label>
+          <select id="upload-format" class="select" style="width:100%">
+            <option value="standard">Standard (responses.csv + answer_key.csv)</option>
+            <option value="canvas">Canvas Quiz Student Analysis CSV</option>
+            <option value="gradescope">Gradescope Bubble Sheet / Exam CSV</option>
+            <option value="eedi">Eedi Dataset CSV</option>
+            <option value="ednet">EdNet-KT1 CSV</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label id="upload-resp-label">Student Responses CSV (<code>student_id, question_id, selected_option</code>)</label>
+          <div class="dropzone" id="drop-responses">
+            <input id="upload-responses" type="file" accept=".csv" style="display:none" />
+            <div class="dropzone-title" id="drop-responses-label">Drag & drop responses CSV here, or click to browse</div>
+            <div class="dropzone-sub">Accepts .csv</div>
+          </div>
+        </div>
+        <div class="form-group" id="answer-key-group">
+          <label>Answer Key CSV (<code>question_id, correct_option, question_text</code>) <span id="key-optional-note" style="display:none;color:var(--muted)">(optional for this format)</span></label>
+          <div class="dropzone" id="drop-key">
+            <input id="upload-key" type="file" accept=".csv" style="display:none" />
+            <div class="dropzone-title" id="drop-key-label">Drag & drop answer key CSV here, or click to browse</div>
+            <div class="dropzone-sub">Accepts .csv</div>
+          </div>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px">
+          <input id="upload-llm" type="checkbox" checked />
+          <label for="upload-llm" style="margin:0;color:var(--text);cursor:pointer">Use Gemini LLM to summarize skills</label>
+        </div>
+        <div id="upload-status" style="font-size:13px;color:var(--muted);margin-bottom:10px"></div>
+        <div id="upload-progress-box" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;margin-bottom:6px">
+            <span id="upload-theme-badge" style="font-weight:600;color:var(--accent)">General Assessment</span>
+            <span id="upload-pct" class="mono" style="color:var(--muted)">0%</span>
+          </div>
+          <div class="bar-bg" style="width:100%;height:10px;margin:0 0 10px">
+            <div id="upload-progress-fill" class="bar-fill" style="width:0%;background:linear-gradient(90deg, var(--accent), var(--cyan));transition:width 0.35s ease"></div>
+          </div>
+          <div id="upload-stage-desc" style="font-size:12.5px;color:var(--text);line-height:1.45"></div>
+          <ul id="upload-stage-list" style="margin:8px 0 0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.5"></ul>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button type="button" class="btn" id="cancel-upload-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="submit-upload-btn">Analyze & Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NEARLY FULL-SCREEN REAL-TIME ANALYSIS MODAL -->
+  <div class="modal-backdrop" id="analysis-overlay">
+    <div class="analysis-modal">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px">
+        <div>
+          <div id="analysis-theme-badge" class="pill pill-accent" style="margin-bottom:8px;font-size:12.5px">General Assessment</div>
+          <h2 id="analysis-modal-title" style="margin:0;font-size:22px;font-weight:700">Analyzing Exam…</h2>
+          <p id="analysis-modal-sub" style="margin:4px 0 0;font-size:13.5px;color:var(--muted)">Running psychometric, prerequisite, and association rule discovery…</p>
+        </div>
+        <button class="close-square-btn" id="close-analysis-btn" title="Close and return to dashboard">✕</button>
+      </div>
+
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 18px;margin-bottom:18px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span id="analysis-stage-desc" style="font-size:14px;font-weight:550;color:var(--text)">Initializing…</span>
+          <span id="analysis-pct" class="mono" style="font-size:14px;font-weight:700;color:var(--accent)">0%</span>
+        </div>
+        <div class="bar-bg" style="width:100%;height:14px;margin:0">
+          <div id="analysis-progress-fill" class="bar-fill" style="width:0%;background:linear-gradient(90deg, var(--accent), var(--cyan));transition:width 0.45s ease"></div>
+        </div>
+      </div>
+
+      <div id="analysis-findings" style="flex:1;overflow-y:auto;padding-right:4px;display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </div>
+
+  <div class="irt-popover" id="irt-popover" role="tooltip">
+    <h4>IRT Ability (θ)</h4>
+    <div>Measures student mastery while accounting for <strong>question difficulty</strong>, not just total correct:</div>
+    <ul>
+      <li><strong>0.00</strong>: Average ability for the test</li>
+      <li><strong>Positive (+1.25)</strong>: Above average; handles harder questions</li>
+      <li><strong>Negative (-0.85)</strong>: Below average; missing easier/foundational items</li>
+    </ul>
+  </div>
+
+  <script>
+    let reportData = null;
+    let examsList = [];
+    let currentExamId = null;
+    let overallStudents = {};
+    let activeRuleType = "distractor_rules";
+    let selectedSccId = null;
+    let selectedStudentId = null;
+    const sortState = {
+      scc: { col: null, dir: 1 },
+      items: { col: null, dir: 1 },
+      rules: { col: null, dir: 1 },
+      progress: { col: null, dir: 1 }
+    };
+
+    function sortValue(v) {
+      if (v === null || v === undefined) return null;
+      if (Array.isArray(v)) return v.join(", ").toLowerCase();
+      if (typeof v === "number") return v;
+      const s = String(v).trim();
+      const numMatch = s.match(/^SCC_(\d+)$/i);
+      if (numMatch) return Number(numMatch[1]);
+      return s.toLowerCase();
+    }
+
+    function applyTableSort(items, tableKey, getVal) {
+      const st = sortState[tableKey];
+      if (!st || !st.col) return items;
+      return [...items].sort((a, b) => {
+        const va = sortValue(getVal(a, st.col));
+        const vb = sortValue(getVal(b, st.col));
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (typeof va === "number" && typeof vb === "number") return (va - vb) * st.dir;
+        return String(va).localeCompare(String(vb), undefined, { numeric: true }) * st.dir;
+      });
+    }
+
+    function updateSortArrows(tableKey) {
+      const st = sortState[tableKey];
+      document.querySelectorAll(`th[data-sort-table="${tableKey}"]`).forEach(th => {
+        const arrow = th.querySelector(".sort-arrow");
+        if (!arrow) return;
+        if (st && st.col === th.dataset.sortCol) {
+          arrow.textContent = st.dir === 1 ? "▲" : "▼";
+        } else {
+          arrow.textContent = "";
+        }
+      });
+    }
+
+    function studentDisplayName(sid) {
+      const m = reportData && reportData.student_metrics && reportData.student_metrics[sid];
+      if (m && m.display_name) return m.display_name;
+      const ov = overallStudents && overallStudents[sid];
+      if (ov && ov.display_name) return ov.display_name;
+      return sid;
+    }
+
+    function masteryColor(rate) {
+      if (rate >= 0.70) return { hex: "#10b981", pill: "pill-green" };
+      if (rate >= 0.40) return { hex: "#f59e0b", pill: "pill-amber" };
+      return { hex: "#ef4444", pill: "pill-red" };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function jumpToQuestion(qid) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "items"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-items"));
+      const searchEl = document.getElementById("items-search");
+      if (searchEl) searchEl.value = qid;
+      if (reportData) renderItemAnalysis(reportData);
+      setTimeout(() => {
+        const row = document.querySelector(`tr[data-qid="${CSS.escape(qid)}"]`);
+        if (row) {
+          row.classList.add("row-highlight");
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => row.classList.remove("row-highlight"), 1800);
+        }
+      }, 30);
+    }
+
+    function renderQuestionLinks(qList) {
+      return (qList || []).map(q =>
+        `<a class="q-link" onclick="event.stopPropagation(); jumpToQuestion('${escapeHtml(q)}')">${escapeHtml(q)}</a>`
+      ).join(", ");
+    }
+
+    async function loadData(preferExamId = null) {
+      try {
+        const exRes = await fetch("/api/exams?t=" + Date.now());
+        if (exRes.ok) {
+          const exJson = await exRes.json();
+          examsList = exJson.exams || [];
+          renderExamSelector(preferExamId);
+          await loadOverallStudents();
+          if (currentExamId) {
+            await loadExamById(currentExamId);
+            return;
+          }
+          renderAll({ meta: {}, scc_micro_skills: [], teaching_sequence: [], distractor_rules: [], question_mastery_rules: [], question_error_rules: [], clusters: {}, student_recommendations: {} });
+          document.getElementById("header-subtitle").textContent = "No saved tests. Click '+ Upload New Test' to add one.";
+          return;
+        }
+      } catch (_) {}
+
+      // Static fallback
+      try {
+        const res = await fetch("diagnostic_report.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!data.student_recommendations || Object.keys(data.student_recommendations).length === 0) {
+          try {
+            const sRes = await fetch("student_recommendations.json?t=" + Date.now());
+            if (sRes.ok) data.student_recommendations = await sRes.json();
+          } catch (_) {}
+        }
+        renderAll(data);
+      } catch (err) {
+        document.getElementById("header-subtitle").textContent =
+          "Could not auto-load data. Run `.venv/bin/python MC_tests.py serve` or click 'Load JSON'.";
+      }
+    }
+
+    function renderExamSelector(preferExamId = null) {
+      const sel = document.getElementById("exam-selector");
+      if (!examsList.length) {
+        sel.innerHTML = `<option value="">No saved exams</option>`;
+        currentExamId = null;
+        return;
+      }
+      if (preferExamId && examsList.some(e => e.id === preferExamId)) {
+        currentExamId = preferExamId;
+      } else if (!currentExamId || !examsList.some(e => e.id === currentExamId)) {
+        currentExamId = examsList[examsList.length - 1].id;
+      }
+      sel.innerHTML = examsList.map(e =>
+        `<option value="${escapeHtml(e.id)}" ${e.id === currentExamId ? "selected" : ""}>${escapeHtml(e.name)} (${e.num_students} students)</option>`
+      ).join("");
+    }
+
+    async function loadExamById(examId) {
+      currentExamId = examId;
+      selectedSccId = null;
+      const res = await fetch(`/api/exams/${encodeURIComponent(examId)}?t=${Date.now()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      renderAll(data);
+    }
+
+    async function loadOverallStudents() {
+      try {
+        const res = await fetch("/api/students?t=" + Date.now());
+        if (!res.ok) return;
+        const json = await res.json();
+        overallStudents = json.students || {};
+        renderProgressTable();
+      } catch (_) {}
+    }
+
+    function renderAll(data) {
+      reportData = data;
+      const meta = data.meta || {};
+      document.getElementById("header-subtitle").textContent =
+        `${meta.num_students || 0} Students • ${meta.num_questions || 0} Questions • Implication τ = ${(meta.tau ?? 0).toFixed(2)}`;
+
+      renderKpis(data);
+      renderInsights(data);
+      renderDag(data);
+      renderTeachingSequence(data);
+      renderItemAnalysis(data);
+      renderSccTable(data);
+      renderItemAnalysis(data);
+      renderRules(activeRuleType);
+      renderCohorts(data);
+      setupStudentFilters(data);
+      renderStudents();
+    }
+
+    function renderInsights(data) {
+      const container = document.getElementById("insights-content");
+      if (!container || !data) return;
+
+      const meta = data.meta || {};
+      const sccs = data.scc_micro_skills || [];
+      const seq = data.teaching_sequence || [];
+      const dRules = data.distractor_rules || [];
+      const mRules = data.question_mastery_rules || [];
+      const eRules = data.question_error_rules || [];
+      const clusters = Object.entries(data.clusters || {});
+      const recs = Object.values(data.student_recommendations || {});
+      const examObj = examsList.find(e => e.id === currentExamId);
+      const examTitle = examObj ? examObj.name : "Current Exam";
+
+      document.getElementById("insights-title").textContent = `Analysis Summary: ${examTitle}`;
+
+      const meanAccPct = ((meta.mean_accuracy ?? 0) * 100).toFixed(1);
+      const thetas = recs.map(s => s.estimated_ability).filter(v => typeof v === "number");
+      const meanTheta = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+      const meanThetaStr = `${meanTheta >= 0 ? "+" : ""}${meanTheta.toFixed(2)}`;
+
+      const sortedByMastery = [...sccs].sort((a, b) => b.mastery_rate - a.mastery_rate);
+      const strongest = sortedByMastery[0];
+      const weakest = sortedByMastery[sortedByMastery.length - 1];
+      const bottlenecks = seq.filter(s => (s.teaching_priority || "").includes("Bottleneck"));
+      const foundations = seq.filter(s => s.phase_tier === 1);
+      const topDistractor = dRules[0];
+      const topCluster = clusters.sort((a, b) => b[1].count - a[1].count)[0];
+
+      const topicChips = sccs.map(s => {
+        const cleanTitle = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+        const col = masteryColor(s.mastery_rate);
+        return `<span class="pill ${col.pill}" style="margin:3px">${escapeHtml(s.scc_id)}: ${escapeHtml(cleanTitle)} (${(s.mastery_rate * 100).toFixed(0)}%)</span>`;
+      }).join(" ");
+
+      let topTrapHtml = "No strong systematic wrong-answer trap crossed the threshold on this test.";
+      if (topDistractor) {
+        const ante = describeRuleTokens(topDistractor.antecedent || [], "distractor_rules");
+        const cons = describeRuleTokens(topDistractor.consequent || [], "distractor_rules");
+        topTrapHtml = `Students who ${ante} were <strong>${(topDistractor.lift || 0).toFixed(2)}× more likely</strong> (${((topDistractor.confidence || 0) * 100).toFixed(1)}% of the time) to also ${cons.replace(/^picked /, "pick ")}.`;
+      }
+
+      container.innerHTML = `
+        <div class="step-card">
+          <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">1. Overall Snapshot of ${escapeHtml(examTitle)}</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--text);line-height:1.6">
+            The pipeline evaluated <strong>${meta.num_students ?? 0} students</strong> across <strong>${meta.num_questions ?? 0} questions</strong>.
+            The class averaged <strong>${meanAccPct}%</strong> accuracy with a mean IRT ability of <strong>θ = ${meanThetaStr}</strong>.
+            ${topCluster ? `The largest student group is <strong>${escapeHtml(topCluster[1].name)}</strong> (${topCluster[1].count} students, ${((topCluster[1].count / Math.max(meta.num_students || 1, 1)) * 100).toFixed(1)}%).` : ""}
+          </p>
+        </div>
+
+        <div class="step-card">
+          <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">2. Topics & Skills Discovered (${sccs.length} Question Groups)</h4>
+          <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.55">
+            Using conditional mastery (τ = ${(meta.tau ?? 0).toFixed(2)}), Lift (≥ 1.05), and Phi association (≥ 0.05), mutually implying questions were grouped into <strong>${sccs.length} skills (SCCs)</strong>:
+          </p>
+          <div style="margin-bottom:10px">${topicChips || "None"}</div>
+          ${strongest && weakest ? `
+            <div style="font-size:13px;color:var(--text);line-height:1.5">
+              • <strong>Strongest area:</strong> ${escapeHtml(strongest.topic_summary)} at <strong>${(strongest.mastery_rate * 100).toFixed(1)}%</strong> mastery.<br/>
+              • <strong>Most difficult area:</strong> ${escapeHtml(weakest.topic_summary)} at <strong>${(weakest.mastery_rate * 100).toFixed(1)}%</strong> mastery.
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="step-card">
+          <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">3. Prerequisite Chain & Where to Focus Teaching</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--text);line-height:1.6">
+            The prerequisite DAG starts with <strong>${foundations.length} foundational skill${foundations.length === 1 ? "" : "s"}</strong>
+            (${foundations.map(f => `<code>${escapeHtml(f.scc_id)}</code>`).join(", ") || "none"}) and orders all ${sccs.length} skills so prerequisites come before dependent topics.
+            ${bottlenecks.length
+              ? `<br/>• <strong>Top Teaching Bottleneck${bottlenecks.length > 1 ? "s" : ""}:</strong> ${bottlenecks.slice(0, 3).map(b => `<strong>${escapeHtml(b.scc_id)}</strong> (${escapeHtml((b.skill_title || "").replace(/\s*\[.*?\]\s*$/, ""))}, ${(b.mastery_rate * 100).toFixed(1)}% mastery, unlocks ${b.downstream_impact} downstream skills)`).join("; ")}.`
+              : `<br/>• All foundational skills with multiple downstream dependencies are at or above the 70% readiness threshold.`}
+          </p>
+        </div>
+
+        <div class="step-card">
+          <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">4. Wrong-Answer Patterns & Association Rules</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--text);line-height:1.6">
+            Mined <strong>${dRules.length}</strong> distractor misconception rules, <strong>${mRules.length}</strong> co-mastery rules, and <strong>${eRules.length}</strong> co-error rules.<br/>
+            • <strong>Biggest Misconception Trap:</strong> ${topTrapHtml}
+          </p>
+        </div>
+
+        <div class="step-card" style="margin-bottom:0">
+          <h4 style="margin:0 0 8px;font-size:15px;color:var(--accent)">5. What Else This Dashboard Built</h4>
+          <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.55">
+            Every student received an individual <strong>IRT ability (θ)</strong>, a <strong>cohort archetype</strong>, and a <strong>prerequisite-ordered study plan</strong> targeting their missed skills and exact distractor misconceptions (viewable in <em>Student Study Plans</em> and <em>Overall Student Progress</em>).
+          </p>
+        </div>
+      `;
+    }
+
+    function renderKpis(data) {
+      const meta = data.meta || {};
+      const sccs = data.scc_micro_skills || [];
+      const rules = data.distractor_rules || [];
+      const topLift = rules.length ? Math.max(...rules.map(r => r.lift || 0)) : 0;
+
+      const recs = Object.values(data.student_recommendations || {});
+      const thetas = recs.map(s => s.estimated_ability).filter(v => typeof v === "number");
+      const meanTheta = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+      const minTheta = thetas.length ? Math.min(...thetas) : 0;
+      const maxTheta = thetas.length ? Math.max(...thetas) : 0;
+      const meanThetaStr = `${meanTheta >= 0 ? "+" : ""}${meanTheta.toFixed(2)}`;
+      const rangeStr = thetas.length ? `Range: ${minTheta >= 0 ? "+" : ""}${minTheta.toFixed(2)} to ${maxTheta >= 0 ? "+" : ""}${maxTheta.toFixed(2)}` : "No IRT scores";
+
+      const cards = [
+        { label: "Students Evaluated", value: meta.num_students ?? 0, sub: "Response sheets analyzed", metric: "" },
+        { label: "Exam Questions", value: meta.num_questions ?? 0, sub: "Multiple-choice items", metric: "" },
+        { label: "Class Mean Accuracy", value: ((meta.mean_accuracy ?? 0) * 100).toFixed(1) + "%", sub: `Calibrated τ = ${(meta.tau ?? 0).toFixed(2)}`, metric: "mean_acc", subMetric: "tau" },
+        { label: "Mean IRT Ability (θ)", value: meanThetaStr, sub: rangeStr, metric: "class_theta" },
+        { label: "Micro-Skills (SCCs)", value: sccs.length, sub: "Grouped by mutual implication", metric: "" },
+        { label: "Top Distractor Lift", value: topLift ? topLift.toFixed(2) + "x" : "—", sub: `${rules.length} misconception rules`, metric: "lift" },
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-label">${escapeHtml(c.label)}</div>
+          <div class="kpi-value">${c.metric ? `<span class="metric-info" data-metric="${c.metric}">${escapeHtml(c.value)}</span>` : escapeHtml(c.value)}</div>
+          <div class="kpi-sub">${c.subMetric ? `<span class="metric-info" data-metric="${c.subMetric}">${escapeHtml(c.sub)}</span>` : escapeHtml(c.sub)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderDag(data) {
+      const svg = document.getElementById("dag-svg");
+      const sccs = data.scc_micro_skills || [];
+      const edges = data.prerequisite_dag_edges || [];
+
+      if (!sccs.length) {
+        svg.innerHTML = "";
+        return;
+      }
+
+      // Group by dag_tier
+      const tiers = new Map();
+      for (const s of sccs) {
+        const t = s.dag_tier || 1;
+        if (!tiers.has(t)) tiers.set(t, []);
+        tiers.get(t).push(s);
+      }
+      const sortedTiers = [...tiers.keys()].sort((a, b) => a - b);
+
+      const nodeW = 190, nodeH = 62, gapX = 28, gapY = 64, padX = 30, padY = 28;
+      const maxCols = Math.max(...sortedTiers.map(t => tiers.get(t).length));
+      const width = Math.max(760, maxCols * (nodeW + gapX) - gapX + padX * 2);
+      const height = sortedTiers.length * (nodeH + gapY) - gapY + padY * 2;
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+      const pos = {};
+      sortedTiers.forEach((tier, rowIdx) => {
+        const items = tiers.get(tier);
+        const rowWidth = items.length * (nodeW + gapX) - gapX;
+        const startX = (width - rowWidth) / 2;
+        const y = padY + rowIdx * (nodeH + gapY);
+        items.forEach((s, colIdx) => {
+          pos[s.scc_id] = { x: startX + colIdx * (nodeW + gapX), y };
+        });
+      });
+
+      let html = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge)" />
+          </marker>
+          <marker id="arrow-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+      `;
+
+      // Edges
+      edges.forEach(([u, v]) => {
+        const p1 = pos[u], p2 = pos[v];
+        if (!p1 || !p2) return;
+        const x1 = p1.x + nodeW / 2, y1 = p1.y + nodeH;
+        const x2 = p2.x + nodeW / 2, y2 = p2.y;
+        const cy = (y1 + y2) / 2;
+        html += `<path class="dag-edge" data-u="${escapeHtml(u)}" data-v="${escapeHtml(v)}"
+          d="M ${x1} ${y1} C ${x1} ${cy}, ${x2} ${cy}, ${x2} ${y2}"
+          fill="none" stroke="var(--edge)" stroke-width="1.5" marker-end="url(#arrow)" />`;
+      });
+
+      // Nodes
+      sccs.forEach(s => {
+        const p = pos[s.scc_id];
+        const col = masteryColor(s.mastery_rate);
+        const rawTitle = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+        const shortTitle = rawTitle.length > 26 ? rawTitle.slice(0, 24) + "…" : rawTitle;
+        const qLinksSvg = (s.questions || []).map((q, qi) => {
+          const comma = qi < (s.questions.length - 1) ? "," : "";
+          return `<tspan class="q-svg-link" data-qid="${escapeHtml(q)}">${escapeHtml(q)}</tspan>${comma}`;
+        }).join(" ");
+
+        html += `
+          <g class="dag-node" data-id="${escapeHtml(s.scc_id)}" transform="translate(${p.x}, ${p.y})">
+            <rect width="${nodeW}" height="${nodeH}" rx="8" fill="var(--surface)" stroke="${col.hex}" stroke-width="1.6" />
+            <text x="12" y="20" fill="var(--muted)" font-size="11" font-family="ui-monospace, monospace">${escapeHtml(s.scc_id)} • T${s.dag_tier || 1}</text>
+            <text class="metric-info" data-metric="mastery" data-scc-id="${escapeHtml(s.scc_id)}" x="${nodeW - 12}" y="20" text-anchor="end" fill="${col.hex}" font-size="11.5" font-weight="700">${(s.mastery_rate * 100).toFixed(0)}%</text>
+            <text x="12" y="38" fill="var(--text)" font-size="12.5" font-weight="600">${escapeHtml(shortTitle)}</text>
+            <text x="12" y="53" fill="var(--accent)" font-size="11" font-family="ui-monospace, monospace">${qLinksSvg}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll(".q-svg-link").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToQuestion(el.dataset.qid);
+        });
+      });
+
+      svg.querySelectorAll(".dag-node").forEach(el => {
+        el.addEventListener("click", () => selectScc(el.dataset.id));
+      });
+
+      if (!selectedSccId && sccs.length) selectScc(sccs[0].scc_id);
+      else if (selectedSccId) selectScc(selectedSccId);
+    }
+
+    function priorityPill(priority) {
+      if (!priority) return "pill-accent";
+      if (priority.includes("Bottleneck")) return "pill-red";
+      if (priority.includes("Reinforcement")) return "pill-amber";
+      return "pill-green";
+    }
+
+    function renderTeachingSequence(data) {
+      const rawSeq = (data && data.teaching_sequence) || [];
+      const container = document.getElementById("teaching-sequence-container");
+      const query = (document.getElementById("teaching-search")?.value || "").trim().toLowerCase();
+      const seq = rawSeq.filter(item => {
+        if (!query) return true;
+        const text = [
+          item.scc_id,
+          item.phase_label,
+          item.skill_title,
+          item.teaching_priority,
+          item.teaching_guidance,
+          ...(item.questions || [])
+        ].join(" ").toLowerCase();
+        return text.includes(query);
+      });
+      if (!seq.length) {
+        container.innerHTML = `<div class="empty-state">${rawSeq.length ? "No matching skills in teaching sequence." : "No teaching sequence data available. Re-run MC_tests.py to generate it."}</div>`;
+        return;
+      }
+
+      const phases = new Map();
+      for (const item of seq) {
+        const label = item.phase_label || `Phase ${item.phase_tier || 1}`;
+        if (!phases.has(label)) phases.set(label, []);
+        phases.get(label).push(item);
+      }
+
+      let html = "";
+      for (const [phaseLabel, items] of phases.entries()) {
+        html += `
+          <div style="margin-bottom:22px">
+            <h3 style="margin:0 0 12px;font-size:15px;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px">
+              ${escapeHtml(phaseLabel)}
+            </h3>
+        `;
+        for (const item of items) {
+          const title = (item.skill_title || item.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+          const prereqs = (item.prerequisites || []).map(p => `<span class="pill pill-accent">${escapeHtml(p.scc_id)}</span>`).join(" ");
+          const unlocks = (item.unlocks || []).map(u => `<span class="pill pill-green">${escapeHtml(u.scc_id)}</span>`).join(" ");
+          const col = masteryColor(item.mastery_rate || 0);
+          html += `
+            <div class="step-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="pill pill-accent">Step ${item.order} • ${escapeHtml(item.scc_id)}</span>
+                  <strong style="font-size:15px">${escapeHtml(title)}</strong>
+                  <span class="mono" style="color:var(--muted)">[${renderQuestionLinks(item.questions || [])}]</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="pill metric-info ${col.pill}" data-metric="mastery" data-scc-id="${escapeHtml(item.scc_id)}">Mastery ${((item.mastery_rate || 0) * 100).toFixed(1)}%</span>
+                  <span class="pill ${priorityPill(item.teaching_priority)}">${escapeHtml(item.teaching_priority)}</span>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:13px;margin-bottom:8px">
+                <div><span style="color:var(--muted)">Prerequisites:</span> ${prereqs || "<span style='color:var(--muted)'>None (Entry Foundation)</span>"}</div>
+                <div><span style="color:var(--muted)">Unlocks:</span> ${unlocks || "<span style='color:var(--muted)'>Terminal skill</span>"} <span class="metric-info" data-metric="downstream" data-scc-id="${escapeHtml(item.scc_id)}" style="color:var(--muted)">(${item.downstream_impact || 0} downstream)</span></div>
+              </div>
+              <div style="font-size:13px;color:var(--muted);line-height:1.5">
+                <strong style="color:var(--text)">Teaching Focus:</strong> ${escapeHtml(item.teaching_guidance || "")}
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function selectScc(sccId) {
+      selectedSccId = sccId;
+      const sccs = reportData.scc_micro_skills || [];
+      const edges = reportData.prerequisite_dag_edges || [];
+      const scc = sccs.find(s => s.scc_id === sccId);
+      if (!scc) return;
+
+      const prereqs = edges.filter(([, v]) => v === sccId).map(([u]) => u);
+      const unlocks = edges.filter(([u]) => u === sccId).map(([, v]) => v);
+      const related = new Set([sccId, ...prereqs, ...unlocks]);
+
+      document.querySelectorAll(".dag-node").forEach(n => {
+        n.classList.toggle("selected", n.dataset.id === sccId);
+        n.classList.toggle("dimmed", !related.has(n.dataset.id));
+      });
+
+      document.querySelectorAll(".dag-edge").forEach(e => {
+        const hit = e.dataset.u === sccId || e.dataset.v === sccId;
+        e.classList.toggle("highlighted", hit);
+        e.classList.toggle("dimmed", !hit);
+        e.setAttribute("marker-end", hit ? "url(#arrow-hi)" : "url(#arrow)");
+      });
+
+      const col = masteryColor(scc.mastery_rate);
+      const title = (scc.topic_summary || scc.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+      document.getElementById("scc-detail").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="pill pill-accent">${escapeHtml(scc.scc_id)} • Tier ${scc.dag_tier || 1}</span>
+          <span class="pill metric-info ${col.pill}" data-metric="mastery" data-scc-id="${escapeHtml(scc.scc_id)}">Mastery ${(scc.mastery_rate * 100).toFixed(1)}%</span>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:16px">${escapeHtml(title)}</h3>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
+          Questions: <span class="mono" style="color:var(--text)">${renderQuestionLinks(scc.questions || [])}</span><br/>
+          Difficulty: <span class="mono metric-info" data-metric="difficulty" data-scc-id="${escapeHtml(scc.scc_id)}" style="color:var(--text)">${(scc.difficulty ?? 0).toFixed(2)}</span>
+        </div>
+        <div style="font-size:13px;line-height:1.5;margin-bottom:12px">
+          <strong style="color:var(--text)">Diagnosed Misconception:</strong><br/>
+          <span style="color:var(--muted)">${escapeHtml(scc.inferred_misconception || "No dominant distractor trap detected.")}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px">
+          <div><strong>Prerequisites:</strong> ${prereqs.length ? prereqs.map(p => `<span class="mono">${escapeHtml(p)}</span>`).join(", ") : "None (Foundation)"}</div>
+          <div style="margin-top:4px"><strong>Unlocks:</strong> ${unlocks.length ? unlocks.map(u => `<span class="mono">${escapeHtml(u)}</span>`).join(", ") : "Terminal skill"}</div>
+        </div>
+      `;
+    }
+
+    function renderSccTable(data) {
+      const sccs = (data && data.scc_micro_skills) || [];
+      const order = (data && data.topological_order) || [];
+      const query = (document.getElementById("scc-search")?.value || "").trim().toLowerCase();
+      let ordered = [...sccs].sort((a, b) => {
+        const ia = order.indexOf(a.scc_id), ib = order.indexOf(b.scc_id);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      }).filter(s => {
+        if (!query) return true;
+        const text = [s.scc_id, `tier ${s.dag_tier || 1}`, s.topic_summary, ...(s.questions || [])].join(" ").toLowerCase();
+        return text.includes(query);
+      });
+      ordered = applyTableSort(ordered, "scc", (s, col) => s[col]);
+      updateSortArrows("scc");
+
+      if (!ordered.length) {
+        document.getElementById("scc-table-body").innerHTML = `<tr><td colspan="6" class="empty-state">No matching micro-skills.</td></tr>`;
+        return;
+      }
+
+      document.getElementById("scc-table-body").innerHTML = ordered.map(s => {
+        const col = masteryColor(s.mastery_rate);
+        const pct = (s.mastery_rate * 100).toFixed(1);
+        const title = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+        return `
+          <tr style="cursor:pointer" onclick="selectScc('${escapeHtml(s.scc_id)}')">
+            <td class="mono"><strong>${escapeHtml(s.scc_id)}</strong></td>
+            <td>Tier ${s.dag_tier || 1}</td>
+            <td>${escapeHtml(title)}</td>
+            <td class="mono">${renderQuestionLinks(s.questions || [])}</td>
+            <td style="white-space:nowrap">
+              <span class="bar-bg"><span class="bar-fill" style="width:${pct}%;background:${col.hex}"></span></span>
+              <span class="metric-info" data-metric="mastery" data-scc-id="${escapeHtml(s.scc_id)}">${pct}%</span>
+            </td>
+            <td class="mono"><span class="metric-info" data-metric="difficulty" data-scc-id="${escapeHtml(s.scc_id)}">${(s.difficulty ?? 0).toFixed(2)}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderItemAnalysis(data) {
+      const tbody = document.getElementById("items-table-body");
+      if (!tbody) return;
+      const rawItems = (data && data.item_analysis) || [];
+      const query = (document.getElementById("items-search")?.value || "").trim().toLowerCase();
+      let items = rawItems.filter(it => {
+        if (!query) return true;
+        return `${it.question_id} ${it.scc_id} ${it.skill_title} ${it.question_text}`.toLowerCase().includes(query);
+      });
+      items = applyTableSort(items, "items", (it, col) => it[col]);
+      updateSortArrows("items");
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${rawItems.length ? "No matching questions." : "No item analysis data yet. Re-run analyze or upload a test."}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(it => {
+        const passPct = ((it.correct_rate || 0) * 100).toFixed(1);
+        const col = masteryColor(it.correct_rate || 0);
+        const pbis = (it.point_biserial ?? 0).toFixed(2);
+        const pbisPill = it.point_biserial >= 0.30 ? "pill-green" : (it.point_biserial >= 0.15 ? "pill-amber" : "pill-red");
+        const optHtml = Object.entries(it.option_distribution || {}).map(([opt, frac]) => {
+          const isKey = opt === it.correct_option;
+          return `<span class="pill ${isKey ? "pill-green" : "pill-accent"}" style="margin:2px">${escapeHtml(opt)}: ${(frac * 100).toFixed(0)}%</span>`;
+        }).join(" ");
+        return `
+          <tr data-qid="${escapeHtml(it.question_id)}">
+            <td>
+              <div class="mono"><strong>${escapeHtml(it.question_id)}</strong></div>
+              ${it.question_text ? `<div style="font-size:11.5px;color:var(--muted);max-width:240px">${escapeHtml(it.question_text)}</div>` : ""}
+            </td>
+            <td class="mono">${escapeHtml(it.scc_id || "—")}</td>
+            <td class="mono"><span class="pill pill-green">${escapeHtml(it.correct_option)}</span></td>
+            <td style="white-space:nowrap">
+              <span class="bar-bg"><span class="bar-fill" style="width:${passPct}%;background:${col.hex}"></span></span>
+              <span>${passPct}%</span>
+            </td>
+            <td class="mono"><span class="pill metric-info ${pbisPill}" data-metric="pbis" data-qid="${escapeHtml(it.question_id)}" data-val="${pbis}">${pbis}</span></td>
+            <td>${optHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderItemAnalysis(data) {
+      const tbody = document.getElementById("items-table-body");
+      if (!tbody) return;
+      const rawItems = (data && data.item_analysis) || [];
+      const query = (document.getElementById("items-search")?.value || "").trim().toLowerCase();
+      let items = rawItems.filter(it => {
+        if (!query) return true;
+        return [it.question_id, it.scc_id, it.skill_title, it.question_text].join(" ").toLowerCase().includes(query);
+      });
+      items = applyTableSort(items, "items", (it, col) => it[col]);
+      updateSortArrows("items");
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${rawItems.length ? "No matching questions." : "No item analysis data yet. Re-run or upload a test to generate it."}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(it => {
+        const pct = ((it.correct_rate || 0) * 100).toFixed(1);
+        const col = masteryColor(it.correct_rate || 0);
+        const pbis = (it.point_biserial ?? 0).toFixed(2);
+        const pbisClass = it.point_biserial >= 0.30 ? "pill-green" : (it.point_biserial >= 0.15 ? "pill-amber" : "pill-red");
+        const optsHtml = Object.entries(it.option_distribution || {}).map(([opt, frac]) => {
+          const isCorr = opt === it.correct_option;
+          return `<span class="pill ${isCorr ? "pill-green" : "pill-accent"}" style="margin:2px">${escapeHtml(opt)}: ${(frac * 100).toFixed(0)}%</span>`;
+        }).join(" ");
+        return `
+          <tr data-qid="${escapeHtml(it.question_id)}">
+            <td>
+              <strong class="mono">${escapeHtml(it.question_id)}</strong>
+              ${it.question_text ? `<div style="font-size:12px;color:var(--muted);max-width:260px">${escapeHtml(it.question_text)}</div>` : ""}
+            </td>
+            <td class="mono">${escapeHtml(it.scc_id || "—")}</td>
+            <td class="mono"><strong>${escapeHtml(it.correct_option)}</strong></td>
+            <td style="white-space:nowrap">
+              <span class="bar-bg"><span class="bar-fill" style="width:${pct}%;background:${col.hex}"></span></span>
+              <span>${pct}%</span>
+            </td>
+            <td><span class="pill ${pbisClass} metric-info" data-metric="pbis">${pbis}</span></td>
+            <td>${optsHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderRules(type) {
+      activeRuleType = type;
+      const allRules = (reportData && reportData[type]) || [];
+      const query = (document.getElementById("rules-search")?.value || "").trim().toLowerCase();
+      let indexed = allRules.map((r, idx) => ({ r, idx })).filter(({ r }) => {
+        if (!query) return true;
+        const text = [...(r.antecedent || []), ...(r.consequent || [])].join(" ").toLowerCase();
+        return text.includes(query);
+      });
+      indexed = applyTableSort(indexed, "rules", (item, col) => item.r[col]);
+      updateSortArrows("rules");
+      const tbody = document.getElementById("rules-table-body");
+
+      if (!indexed.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No rules match your filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = indexed.map(({ r, idx }) => {
+        const confPct = ((r.confidence || 0) * 100).toFixed(1);
+        return `
+          <tr>
+            <td class="mono">${(r.antecedent || []).map(a => {
+              const qm = String(a).match(/^(Q\d+)/i);
+              return qm
+                ? `<span class="pill pill-accent" style="margin:2px;cursor:pointer" title="View ${escapeHtml(qm[1])} in Question Analysis" onclick="jumpToQuestion('${escapeHtml(qm[1])}')">${escapeHtml(a)}</span>`
+                : `<span class="pill pill-accent" style="margin:2px">${escapeHtml(a)}</span>`;
+            }).join(" ")}</td>
+            <td class="mono">${(r.consequent || []).map(c => {
+              const qm = String(c).match(/^(Q\d+)/i);
+              return qm
+                ? `<span class="pill pill-amber" style="margin:2px;cursor:pointer" title="View ${escapeHtml(qm[1])} in Question Analysis" onclick="jumpToQuestion('${escapeHtml(qm[1])}')">${escapeHtml(c)}</span>`
+                : `<span class="pill pill-amber" style="margin:2px">${escapeHtml(c)}</span>`;
+            }).join(" ")}</td>
+            <td class="mono"><span class="metric-info" data-metric="support" data-rule-idx="${idx}">${(r.support ?? 0).toFixed(3)}</span></td>
+            <td style="white-space:nowrap">
+              <span class="bar-bg"><span class="bar-fill" style="width:${confPct}%;background:var(--cyan)"></span></span>
+              <span class="metric-info" data-metric="confidence" data-rule-idx="${idx}">${confPct}%</span>
+            </td>
+            <td><span class="pill pill-green metric-info" data-metric="lift" data-rule-idx="${idx}">${(r.lift ?? 0).toFixed(2)}x</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCohorts(data) {
+      const clusters = (data && data.clusters) || {};
+      const total = (data && data.meta && data.meta.num_students) || 1;
+      const grid = document.getElementById("cohort-grid");
+      const query = (document.getElementById("cohort-search")?.value || "").trim().toLowerCase();
+
+      const entries = Object.entries(clusters).filter(([cid, info]) => {
+        if (!query) return true;
+        return `cluster ${cid} ${info.name}`.toLowerCase().includes(query);
+      });
+
+      if (!entries.length) {
+        grid.innerHTML = `<div class="empty-state">No matching cohorts.</div>`;
+        return;
+      }
+
+      grid.innerHTML = entries.map(([cid, info]) => {
+        const pct = ((info.count / total) * 100).toFixed(1);
+        return `
+          <div class="cohort-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="pill pill-accent">Cluster ${escapeHtml(cid)}</span>
+              <span class="mono metric-info" data-metric="cohort_pct" data-cluster-id="${escapeHtml(cid)}" style="color:var(--muted)">${info.count} students (${pct}%)</span>
+            </div>
+            <h3 style="margin:0 0 10px;font-size:15px;line-height:1.4">${escapeHtml(info.name)}</h3>
+            <div class="bar-bg" style="width:100%;height:10px">
+              <div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg, var(--accent), var(--cyan))"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setupStudentFilters(data) {
+      const recs = data.student_recommendations || {};
+      const archetypes = [...new Set(Object.values(recs).map(s => s.cluster_archetype).filter(Boolean))].sort();
+      const select = document.getElementById("cohort-filter");
+      select.innerHTML = `<option value="ALL">All Cohorts</option>` +
+        archetypes.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+    }
+
+    function renderStudents() {
+      const recs = (reportData && reportData.student_recommendations) || {};
+      const query = document.getElementById("student-search").value.trim().toLowerCase();
+      const cohort = document.getElementById("cohort-filter").value;
+
+      const list = Object.values(recs).filter(s => {
+        if (cohort !== "ALL" && s.cluster_archetype !== cohort) return false;
+        const dName = studentDisplayName(s.student_id).toLowerCase();
+        if (query && !s.student_id.toLowerCase().includes(query) && !dName.includes(query)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById("student-list");
+      if (!list.length) {
+        listEl.innerHTML = `<div class="empty-state">No matching students.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list.slice(0, 200).map(s => {
+        const theta = (s.estimated_ability ?? 0).toFixed(2);
+        const active = s.student_id === selectedStudentId ? "active" : "";
+        return `
+          <div class="student-item ${active}" data-sid="${escapeHtml(s.student_id)}">
+            <div>
+              <div class="mono" style="font-weight:600;font-size:13.5px">${escapeHtml(s.student_id)}</div>
+              <div style="font-size:11.5px;color:var(--muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.cluster_archetype)}</div>
+            </div>
+            <span class="pill irt-info ${s.estimated_ability >= 0 ? "pill-green" : "pill-amber"}" data-metric="irt" data-sid="${escapeHtml(s.student_id)}">θ ${theta >= 0 ? "+" + theta : theta}</span>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".student-item").forEach(el => {
+        el.addEventListener("click", () => selectStudent(el.dataset.sid));
+      });
+
+      if (!selectedStudentId && list.length) selectStudent(list[0].student_id);
+      else if (selectedStudentId && recs[selectedStudentId]) selectStudent(selectedStudentId);
+    }
+
+    function selectStudent(sid) {
+      selectedStudentId = sid;
+      const s = reportData.student_recommendations[sid];
+      if (!s) return;
+
+      document.querySelectorAll(".student-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.sid === sid);
+      });
+
+      const theta = (s.estimated_ability ?? 0).toFixed(2);
+      const dName = studentDisplayName(sid);
+      const m = reportData.student_metrics && reportData.student_metrics[sid];
+      const examAcc = m && m.accuracy != null ? `${(m.accuracy * 100).toFixed(1)}%` : "—";
+      const ov = overallStudents && overallStudents[sid];
+
+      let overallHtml = "";
+      if (ov && ov.history && ov.history.length) {
+        const avgAcc = ov.avg_accuracy != null ? `${(ov.avg_accuracy * 100).toFixed(1)}%` : "—";
+        const deltaStr = ov.accuracy_delta != null
+          ? `${ov.accuracy_delta >= 0 ? "+" : ""}${(ov.accuracy_delta * 100).toFixed(1)}%`
+          : "—";
+        overallHtml = `
+          <div class="detail-box" style="margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+              <strong style="font-size:13.5px">Overall Progress Across Saved Tests</strong>
+              <span class="mono" style="font-size:12px;color:var(--muted)">
+                Exams: ${ov.exams_taken} • Avg Score: ${avgAcc} • Trend: ${deltaStr}
+              </span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${ov.history.map(h => `
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
+                  <span>${escapeHtml(h.exam_name)}</span>
+                  <span class="mono">
+                    ${h.accuracy != null ? `<span class="metric-info" data-metric="test_score" data-sid="${escapeHtml(sid)}" data-exam-name="${escapeHtml(h.exam_name)}" data-val="${(h.accuracy * 100).toFixed(1)}">${(h.accuracy * 100).toFixed(1)}%</span>` : "—"} • <span class="irt-info" data-metric="irt" data-sid="${escapeHtml(sid)}" data-exam-name="${escapeHtml(h.exam_name)}" data-val="${(h.theta_ability ?? 0).toFixed(2)}">θ ${h.theta_ability >= 0 ? "+" : ""}${(h.theta_ability ?? 0).toFixed(2)}</span>
+                  </span>
+                </div>
+              `).join("")}
+            </div>
+            ${(ov.skill_history && ov.skill_history.length) ? `
+              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+                <strong style="font-size:12.5px;display:block;margin-bottom:6px">Longitudinal Skill Mastery</strong>
+                ${ov.skill_history.map(sh => `
+                  <div style="margin-bottom:6px;font-size:12px">
+                    <span style="color:var(--muted)">${escapeHtml(sh.exam_name)}:</span>
+                    ${(sh.skills || []).map(sk => {
+                      const c = masteryColor(sk.mastery);
+                      const clean = (sk.skill_title || sk.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+                      return `<span class="pill ${c.pill}" style="margin:2px">${escapeHtml(sk.scc_id)} (${escapeHtml(clean.slice(0, 18))}): ${(sk.mastery * 100).toFixed(0)}%</span>`;
+                    }).join("")}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      const steps = (s.study_path || []).map(st => `
+        <div class="step-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <span class="pill pill-accent">Step ${st.step} • ${escapeHtml(st.scc_id)}</span>
+            <span class="mono" style="color:var(--muted)">Focus: ${(st.focus_questions || []).length ? renderQuestionLinks(st.focus_questions) : "None"}</span>
+          </div>
+          <h4 style="margin:0 0 6px;font-size:15px">${escapeHtml(st.topic_title)}</h4>
+          <p style="margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5">${escapeHtml(st.rationale)}</p>
+          ${(st.diagnosed_misconceptions || []).length ? `
+            <div style="font-size:12.5px">
+              <strong>Diagnosed Errors:</strong>
+              <ul style="margin:6px 0 0;padding-left:18px;color:var(--red)">
+                ${st.diagnosed_misconceptions.map(m => `<li>${escapeHtml(m)}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("student-detail").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0;font-size:19px" class="mono">${escapeHtml(s.student_id)}</h3>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px">${escapeHtml(s.cluster_archetype)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pill pill-accent metric-info" data-metric="test_score" data-sid="${escapeHtml(s.student_id)}" data-val="${m && m.accuracy != null ? (m.accuracy * 100).toFixed(1) : ""}">Test Score: ${examAcc}</span>
+            <span class="pill irt-info ${s.estimated_ability >= 0 ? "pill-green" : "pill-amber"}" data-metric="irt" data-sid="${escapeHtml(s.student_id)}" data-val="${theta}">IRT Ability θ = ${theta >= 0 ? "+" + theta : theta}</span>
+            <button class="btn" style="padding:5px 10px;font-size:12px" onclick="exportStudentMarkdown('${escapeHtml(s.student_id)}')">Export .md</button>
+            <button class="btn" style="padding:5px 10px;font-size:12px" onclick="printStudentReport('${escapeHtml(s.student_id)}')">Print / PDF</button>
+          </div>
+        </div>
+        ${overallHtml}
+        ${steps || `<div class="empty-state">No remediation steps needed.</div>`}
+      `;
+    }
+
+    function renderProgressTable() {
+      const kpiEl = document.getElementById("progress-kpis");
+      const allStudents = Object.values(overallStudents || {});
+      if (kpiEl) {
+        const accs = allStudents.map(s => s.avg_accuracy).filter(v => v !== null && v !== undefined);
+        const thetas = allStudents.map(s => s.avg_theta).filter(v => typeof v === "number");
+        const ovAcc = accs.length ? (accs.reduce((a, b) => a + b, 0) / accs.length * 100).toFixed(1) + "%" : "—";
+        const ovThetaVal = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+        const ovTheta = thetas.length ? `${ovThetaVal >= 0 ? "+" : ""}${ovThetaVal.toFixed(2)}` : "—";
+        kpiEl.innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Saved Tests</div>
+            <div class="kpi-value">${examsList.length}</div>
+            <div class="kpi-sub">Across all uploads</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unique Students</div>
+            <div class="kpi-value">${allStudents.length}</div>
+            <div class="kpi-sub">Tracked across exams</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Overall Mean Score</div>
+            <div class="kpi-value"><span class="metric-info" data-metric="overall_acc">${ovAcc}</span></div>
+            <div class="kpi-sub">Average across saved tests</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Overall Mean Ability (θ)</div>
+            <div class="kpi-value"><span class="irt-info" data-metric="overall_theta">${ovTheta}</span></div>
+            <div class="kpi-sub">Average IRT θ across all tests</div>
+          </div>
+        `;
+      }
+
+      const tbody = document.getElementById("progress-table-body");
+      if (!tbody) return;
+      const query = (document.getElementById("progress-search").value || "").trim().toLowerCase();
+      let list = Object.values(overallStudents || {}).filter(s => {
+        if (!query) return true;
+        return s.student_id.toLowerCase().includes(query) || (s.display_name || "").toLowerCase().includes(query);
+      });
+      list = applyTableSort(list, "progress", (s, col) => s[col]);
+      updateSortArrows("progress");
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No student progress data yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice(0, 250).map(s => {
+        const avg = s.avg_accuracy != null ? `${(s.avg_accuracy * 100).toFixed(1)}%` : "—";
+        const latest = s.latest_accuracy != null ? `${(s.latest_accuracy * 100).toFixed(1)}%` : "—";
+        const delta = s.accuracy_delta != null
+          ? `<span class="pill ${s.accuracy_delta >= 0 ? "pill-green" : "pill-red"}">${s.accuracy_delta >= 0 ? "+" : ""}${(s.accuracy_delta * 100).toFixed(1)}%</span>`
+          : `<span style="color:var(--muted)">—</span>`;
+        const theta = (s.avg_theta ?? 0).toFixed(2);
+        return `
+          <tr style="cursor:pointer" onclick="jumpToStudent('${escapeHtml(s.student_id)}')">
+            <td><strong>${escapeHtml(s.display_name)}</strong></td>
+            <td class="mono">${escapeHtml(s.student_id)}</td>
+            <td class="mono">${s.exams_taken}</td>
+            <td class="mono"><span class="metric-info" data-metric="test_score" data-sid="${escapeHtml(s.student_id)}" data-score-kind="avg">${avg}</span></td>
+            <td class="mono"><span class="metric-info" data-metric="test_score" data-sid="${escapeHtml(s.student_id)}" data-score-kind="latest">${latest}</span></td>
+            <td>${s.accuracy_delta != null ? `<span class="pill metric-info ${s.accuracy_delta >= 0 ? "pill-green" : "pill-red"}" data-metric="delta" data-sid="${escapeHtml(s.student_id)}">${s.accuracy_delta >= 0 ? "+" : ""}${(s.accuracy_delta * 100).toFixed(1)}%</span>` : `<span style="color:var(--muted)">—</span>`}</td>
+            <td class="mono"><span class="irt-info" data-metric="irt" data-sid="${escapeHtml(s.student_id)}" data-score-kind="avg">${theta >= 0 ? "+" : ""}${theta}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportStudentMarkdown(sid) {
+      const s = reportData && reportData.student_recommendations && reportData.student_recommendations[sid];
+      if (!s) return;
+      const m = reportData.student_metrics && reportData.student_metrics[sid];
+      const examObj = examsList.find(e => e.id === currentExamId);
+      const examName = examObj ? examObj.name : "Exam Diagnostic";
+      const lines = [
+        `# Study Plan for ${sid} — ${examName}`,
+        `- **Cohort Archetype**: ${s.cluster_archetype}`,
+        `- **Test Score**: ${m && m.accuracy != null ? (m.accuracy * 100).toFixed(1) + "%" : "—"}`,
+        `- **IRT Ability (θ)**: ${(s.estimated_ability ?? 0).toFixed(2)}`,
+        "",
+        "## Recommended Study Steps"
+      ];
+      (s.study_path || []).forEach(st => {
+        lines.push(`### Step ${st.step}: ${st.scc_id} — ${st.topic_title}`);
+        lines.push(`- **Focus Questions**: ${(st.focus_questions || []).join(", ") || "None"}`);
+        lines.push(`- **Rationale**: ${st.rationale}`);
+        if ((st.diagnosed_misconceptions || []).length) {
+          lines.push(`- **Diagnosed Errors**: ${st.diagnosed_misconceptions.join("; ")}`);
+        }
+        lines.push("");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${sid}_study_plan.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function printStudentReport(sid) {
+      const s = reportData && reportData.student_recommendations && reportData.student_recommendations[sid];
+      if (!s) return;
+      const m = reportData.student_metrics && reportData.student_metrics[sid];
+      const examObj = examsList.find(e => e.id === currentExamId);
+      const examName = examObj ? examObj.name : "Exam Diagnostic";
+      const stepsHtml = (s.study_path || []).map(st => `
+        <div style="border:1px solid #d1d5db;border-radius:8px;padding:12px;margin-bottom:10px">
+          <strong>Step ${st.step}: ${escapeHtml(st.scc_id)} — ${escapeHtml(st.topic_title)}</strong><br/>
+          <small>Focus Questions: ${escapeHtml((st.focus_questions || []).join(", ") || "None")}</small>
+          <p style="margin:6px 0">${escapeHtml(st.rationale)}</p>
+          ${(st.diagnosed_misconceptions || []).length ? `<div><strong>Diagnosed Errors:</strong> ${escapeHtml(st.diagnosed_misconceptions.join("; "))}</div>` : ""}
+        </div>
+      `).join("");
+      const win = window.open("", "_blank", "width=820,height=900");
+      if (!win) return;
+      win.document.write(`
+        <html><head><title>${escapeHtml(sid)} Study Plan</title>
+        <style>body{font-family:system-ui,sans-serif;padding:28px;color:#111827;max-width:760px;margin:auto}h1{margin-bottom:4px}</style></head>
+        <body>
+          <h1>Study Plan: ${escapeHtml(sid)}</h1>
+          <p style="color:#4b5563">${escapeHtml(examName)} • ${escapeHtml(s.cluster_archetype)} • Score: ${m && m.accuracy != null ? (m.accuracy * 100).toFixed(1) + "%" : "—"} • IRT θ: ${(s.estimated_ability ?? 0).toFixed(2)}</p>
+          <hr/>
+          ${stepsHtml}
+          <script>window.onload = () => window.print();<\/script>
+        </body></html>
+      `);
+      win.document.close();
+    }
+
+    function jumpToStudent(sid) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "students"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-students"));
+      if (reportData && reportData.student_recommendations && reportData.student_recommendations[sid]) {
+        selectStudent(sid);
+      }
+    }
+
+    // Event bindings
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderRules(btn.dataset.ruleType);
+      });
+    });
+
+    document.querySelectorAll("th[data-sort-table]").forEach(th => {
+      th.addEventListener("click", () => {
+        const tableKey = th.dataset.sortTable;
+        const col = th.dataset.sortCol;
+        const st = sortState[tableKey];
+        if (st.col === col) {
+          st.dir = -st.dir;
+        } else {
+          st.col = col;
+          st.dir = (typeof col === "string" && ["mastery_rate", "difficulty", "support", "confidence", "lift", "avg_accuracy", "latest_accuracy", "accuracy_delta", "avg_theta", "exams_taken"].includes(col)) ? -1 : 1;
+        }
+        if (tableKey === "scc" && reportData) renderSccTable(reportData);
+        if (tableKey === "items" && reportData) renderItemAnalysis(reportData);
+        if (tableKey === "rules") renderRules(activeRuleType);
+        if (tableKey === "progress") renderProgressTable();
+      });
+    });
+
+    document.getElementById("scc-search").addEventListener("input", () => { if (reportData) renderSccTable(reportData); });
+    document.getElementById("items-search").addEventListener("input", () => { if (reportData) renderItemAnalysis(reportData); });
+    document.getElementById("teaching-search").addEventListener("input", () => { if (reportData) renderTeachingSequence(reportData); });
+    document.getElementById("rules-search").addEventListener("input", () => { if (reportData) renderRules(activeRuleType); });
+    document.getElementById("cohort-search").addEventListener("input", () => { if (reportData) renderCohorts(reportData); });
+    document.getElementById("student-search").addEventListener("input", renderStudents);
+    document.getElementById("cohort-filter").addEventListener("change", renderStudents);
+    document.getElementById("progress-search").addEventListener("input", renderProgressTable);
+    document.getElementById("reload-btn").addEventListener("click", () => loadData(currentExamId));
+    document.getElementById("exam-selector").addEventListener("change", (e) => {
+      if (e.target.value) loadExamById(e.target.value);
+    });
+
+    document.getElementById("delete-exam-btn").addEventListener("click", async () => {
+      if (!currentExamId) return;
+      const examObj = examsList.find(e => e.id === currentExamId);
+      const label = examObj ? examObj.name : currentExamId;
+      if (!confirm(`Delete "${label}" and all of its saved results?`)) return;
+
+      try {
+        const res = await fetch(`/api/exams/${encodeURIComponent(currentExamId)}`, { method: "DELETE" });
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.error || "Delete failed");
+        currentExamId = null;
+        selectedSccId = null;
+        selectedStudentId = null;
+        await loadData();
+      } catch (err) {
+        alert("Could not delete test: " + err.message);
+      }
+    });
+
+    let selectedRespFile = null;
+    let selectedKeyFile = null;
+
+    function setupDropzone(zoneId, inputId, labelId, defaultText, onFile) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+
+      const applyFile = (file) => {
+        if (!file) return;
+        onFile(file);
+        zone.classList.add("has-file");
+        label.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      };
+
+      const reset = () => {
+        onFile(null);
+        input.value = "";
+        zone.classList.remove("has-file", "dragover");
+        label.textContent = defaultText;
+      };
+
+      zone.addEventListener("click", () => input.click());
+      input.addEventListener("change", () => applyFile(input.files[0]));
+
+      ["dragenter", "dragover"].forEach(evt => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach(evt => {
+        zone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove("dragover");
+        });
+      });
+
+      zone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) applyFile(file);
+      });
+
+      return reset;
+    }
+
+    const resetRespDrop = setupDropzone(
+      "drop-responses",
+      "upload-responses",
+      "drop-responses-label",
+      "Drag & drop responses CSV here, or click to browse",
+      (f) => { selectedRespFile = f; }
+    );
+    const resetKeyDrop = setupDropzone(
+      "drop-key",
+      "upload-key",
+      "drop-key-label",
+      "Drag & drop answer key CSV here, or click to browse",
+      (f) => { selectedKeyFile = f; }
+    );
+
+    document.getElementById("upload-format").addEventListener("change", (e) => {
+      const isStd = e.target.value === "standard";
+      document.getElementById("key-optional-note").style.display = isStd ? "none" : "inline";
+    });
+
+    function detectEducationTheme(name, keyText) {
+      const text = `${name} ${keyText}`.toLowerCase();
+      if (/\b(algebra|geometry|calculus|equation|triangle|perimeter|area|solve for x|fraction|math)\b/.test(text)) {
+        return { badge: "Mathematics", grad: "#1d4ed8" };
+      }
+      if (/\b(python|java|code|algorithm|binary|array|function|loop|recursion|cs\d*|computer)\b/.test(text)) {
+        return { badge: "Computer Science", grad: "#059669" };
+      }
+      if (/\b(biology|chemistry|physics|atom|cell|molecule|force|energy|reaction|science)\b/.test(text)) {
+        return { badge: "Science", grad: "#0284c7" };
+      }
+      if (/\b(history|literature|essay|poem|war|constitution|reading|english|grammar)\b/.test(text)) {
+        return { badge: "Humanities", grad: "#d97706" };
+      }
+      return { badge: "General Assessment", grad: "#1d4ed8" };
+    }
+
+    const uploadModal = document.getElementById("upload-modal");
+    const closeUploadModal = () => uploadModal.classList.remove("open");
+    document.getElementById("open-upload-btn").addEventListener("click", () => {
+      document.getElementById("upload-status").textContent = "";
+      document.getElementById("upload-progress-box").style.display = "none";
+      uploadModal.classList.add("open");
+    });
+    document.getElementById("close-upload-btn").addEventListener("click", closeUploadModal);
+    document.getElementById("cancel-upload-btn").addEventListener("click", closeUploadModal);
+
+    const analysisOverlay = document.getElementById("analysis-overlay");
+    document.getElementById("close-analysis-btn").addEventListener("click", () => {
+      analysisOverlay.classList.remove("open");
+    });
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("upload-status");
+      const submitBtn = document.getElementById("submit-upload-btn");
+      const name = document.getElementById("upload-name").value.trim();
+      const sourceFormat = document.getElementById("upload-format").value;
+      const respFile = selectedRespFile;
+      const keyFile = selectedKeyFile;
+      const useLlm = document.getElementById("upload-llm").checked;
+
+      if (!respFile || (sourceFormat === "standard" && !keyFile)) {
+        statusEl.textContent = sourceFormat === "standard"
+          ? "Please drop or select both CSV files."
+          : "Please drop or select the responses/export CSV file.";
+        return;
+      }
+
+      const themeBadge = document.getElementById("analysis-theme-badge");
+      const titleEl = document.getElementById("analysis-modal-title");
+      const subEl = document.getElementById("analysis-modal-sub");
+      const stageDescEl = document.getElementById("analysis-stage-desc");
+      const pctEl = document.getElementById("analysis-pct");
+      const fillEl = document.getElementById("analysis-progress-fill");
+      const findingsEl = document.getElementById("analysis-findings");
+
+      try {
+        submitBtn.disabled = true;
+        statusEl.textContent = "";
+        const [responses_csv, answer_key_csv] = await Promise.all([
+          respFile.text(),
+          keyFile ? keyFile.text() : Promise.resolve("")
+        ]);
+
+        const theme = detectEducationTheme(name, answer_key_csv);
+        themeBadge.textContent = theme.badge;
+        fillEl.style.background = theme.grad;
+        titleEl.textContent = `Analyzing "${name}"…`;
+        subEl.textContent = "Discovering skills, prerequisite chains, and student misconceptions in real time.";
+        findingsEl.innerHTML = "";
+        fillEl.style.width = "4%";
+        pctEl.textContent = "4%";
+
+        // Switch from small upload modal to nearly full-screen analysis modal
+        closeUploadModal();
+        analysisOverlay.classList.add("open");
+
+        // Fire backend analysis immediately in parallel with paced real-time UI
+        const apiPromise = fetch("/api/exams", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, responses_csv, answer_key_csv, use_llm: useLlm, source_format: sourceFormat })
+        }).then(async (res) => {
+          const payload = await res.json();
+          if (!res.ok) throw new Error(payload.error || "Upload failed");
+          return payload;
+        });
+
+        const addFinding = (html) => {
+          const card = document.createElement("div");
+          card.className = "step-card live-finding";
+          card.style.marginBottom = "0";
+          card.innerHTML = html;
+          findingsEl.appendChild(card);
+          findingsEl.scrollTop = findingsEl.scrollHeight;
+        };
+
+        // Stage 1
+        stageDescEl.textContent = "Step 1/6 — Reading student answer sheets and grading against the answer key…";
+        fillEl.style.width = "16%";
+        pctEl.textContent = "16%";
+        await sleep(1150);
+
+        // Stage 2
+        stageDescEl.textContent = "Step 2/6 — Computing conditional mastery, Lift, and Phi association across all question pairs…";
+        fillEl.style.width = "34%";
+        pctEl.textContent = "34%";
+        await sleep(1250);
+
+        // Stage 3
+        stageDescEl.textContent = "Step 3/6 — Grouping mutually implying questions into Strongly Connected Components (skills)…";
+        fillEl.style.width = "52%";
+        pctEl.textContent = "52%";
+        await sleep(1250);
+
+        // Wait for backend if not done yet, then reveal real findings step by step!
+        const payload = await apiPromise;
+        const report = payload.report;
+        const meta = report.meta || {};
+        const sccs = report.scc_micro_skills || [];
+        const seq = report.teaching_sequence || [];
+        const dRules = report.distractor_rules || [];
+        const mRules = report.question_mastery_rules || [];
+        const eRules = report.question_error_rules || [];
+        const recs = Object.values(report.student_recommendations || {});
+        const thetas = recs.map(s => s.estimated_ability).filter(v => typeof v === "number");
+        const meanTheta = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+        const meanAccPct = ((meta.mean_accuracy ?? 0) * 100).toFixed(1);
+
+        addFinding(`
+          <h4 style="margin:0 0 6px;font-size:15px;color:var(--accent)">✓ Snapshot Discovered</h4>
+          <div style="font-size:13.5px;color:var(--text);line-height:1.5">
+            Graded <strong>${meta.num_students} students</strong> across <strong>${meta.num_questions} questions</strong>.
+            Class mean accuracy is <strong>${meanAccPct}%</strong>, with calibrated implication threshold <strong>τ = ${(meta.tau ?? 0).toFixed(2)}</strong>.
+          </div>
+        `);
+
+        // Stage 4
+        stageDescEl.textContent = "Step 4/6 — Condensing prerequisite DAG and summarizing discovered skills…";
+        fillEl.style.width = "70%";
+        pctEl.textContent = "70%";
+        await sleep(1150);
+
+        const topicPills = sccs.map(s => {
+          const clean = (s.topic_summary || s.scc_id).replace(/\s*\[.*?\]\s*$/, "");
+          const col = masteryColor(s.mastery_rate);
+          return `<span class="pill ${col.pill}" style="margin:2px">${escapeHtml(s.scc_id)}: ${escapeHtml(clean)} (${(s.mastery_rate * 100).toFixed(0)}%)</span>`;
+        }).join(" ");
+        const bottlenecks = seq.filter(s => (s.teaching_priority || "").includes("Bottleneck"));
+        addFinding(`
+          <h4 style="margin:0 0 6px;font-size:15px;color:var(--accent)">✓ Discovered ${sccs.length} Skills & Prerequisite Order</h4>
+          <div style="margin-bottom:8px">${topicPills}</div>
+          <div style="font-size:13px;color:var(--muted)">
+            ${bottlenecks.length
+              ? `Top teaching bottleneck: <strong style="color:var(--text)">${escapeHtml(bottlenecks[0].scc_id)} (${escapeHtml((bottlenecks[0].skill_title || "").replace(/\s*\[.*?\]\s*$/, ""))})</strong> — ${(bottlenecks[0].mastery_rate * 100).toFixed(1)}% mastery, unlocks ${bottlenecks[0].downstream_impact} downstream skills.`
+              : "All foundational skills with multiple downstream dependencies are above 70% mastery."}
+          </div>
+        `);
+
+        // Stage 5
+        stageDescEl.textContent = "Step 5/6 — Mining distractor misconception traps & co-error rules…";
+        fillEl.style.width = "86%";
+        pctEl.textContent = "86%";
+        await sleep(1150);
+
+        let trapText = "No strong systematic wrong-answer trap crossed the threshold.";
+        if (dRules[0]) {
+          const ante = describeRuleTokens(dRules[0].antecedent || [], "distractor_rules");
+          const cons = describeRuleTokens(dRules[0].consequent || [], "distractor_rules");
+          trapText = `Biggest trap: Students who ${ante} are <strong>${(dRules[0].lift || 0).toFixed(2)}× more likely</strong> (${((dRules[0].confidence || 0) * 100).toFixed(1)}%) to also ${cons.replace(/^picked /, "pick ")}.`;
+        }
+        addFinding(`
+          <h4 style="margin:0 0 6px;font-size:15px;color:var(--accent)">✓ Found ${dRules.length} Distractor Rules, ${mRules.length} Co-Mastery & ${eRules.length} Co-Error Rules</h4>
+          <div style="font-size:13.5px;color:var(--text);line-height:1.5">${trapText}</div>
+        `);
+
+        // Stage 6
+        stageDescEl.textContent = "Step 6/6 — Calibrating IRT ability (θ), clustering cohorts, and building study plans…";
+        fillEl.style.width = "96%";
+        pctEl.textContent = "96%";
+        await sleep(1100);
+
+        const clusters = Object.entries(report.clusters || {}).sort((a, b) => b[1].count - a[1].count);
+        const topCluster = clusters[0];
+        addFinding(`
+          <h4 style="margin:0 0 6px;font-size:15px;color:var(--green)">✓ IRT Ability & Study Plans Ready</h4>
+          <div style="font-size:13.5px;color:var(--text);line-height:1.5">
+            Mean IRT ability is <strong>θ = ${meanTheta >= 0 ? "+" : ""}${meanTheta.toFixed(2)}</strong>.
+            ${topCluster ? `Largest cohort: <strong>${escapeHtml(topCluster[1].name)}</strong> (${topCluster[1].count} students).` : ""}
+            Generated personalized study plans for all <strong>${recs.length}</strong> students.
+          </div>
+        `);
+
+        fillEl.style.width = "100%";
+        pctEl.textContent = "100%";
+        stageDescEl.textContent = "Analysis complete! Click the ✕ button in the top right to explore the full dashboard.";
+        titleEl.textContent = `Analysis Complete: ${name}`;
+        subEl.textContent = "Everything is saved. Close this window with ✕ at the top right whenever you're ready.";
+
+        document.getElementById("upload-form").reset();
+        resetRespDrop();
+        resetKeyDrop();
+        await loadData(payload.exam.id);
+
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "dag"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-dag"));
+      } catch (err) {
+        analysisOverlay.classList.remove("open");
+        document.getElementById("open-upload-btn").click();
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("file-upload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          renderAll(JSON.parse(ev.target.result));
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Metric & IRT Ability hover + click popover
+    const METRIC_HELP = {
+      irt: {
+        title: "IRT Ability (θ)",
+        body: "Measures student mastery while accounting for <strong>question difficulty</strong>, not just total correct:",
+        bullets: [
+          "<strong>0.00</strong>: Average ability for the test",
+          "<strong>Positive (+1.25)</strong>: Above average; handles harder questions",
+          "<strong>Negative (-0.85)</strong>: Below average; missing easier/foundational items"
+        ]
+      },
+      tau: {
+        title: "Implication Threshold (τ)",
+        body: "Minimum conditional mastery <code>P(Q_i = 1 | Q_j = 1)</code> required (alongside Lift ≥ 1.05 and Phi ≥ 0.05) to link questions as prerequisites or group them into a skill."
+      },
+      mean_acc: {
+        title: "Class Mean Accuracy (%)",
+        body: "Average percentage of exam questions answered correctly across all students on this test."
+      },
+      mastery: {
+        title: "Skill Mastery (%)",
+        body: "Average percentage of questions in this skill (SCC) answered correctly by the class.",
+        bullets: [
+          "<strong>≥ 70%</strong> (Green): Class ready",
+          "<strong>40% – 69%</strong> (Amber): Needs reinforcement",
+          "<strong>&lt; 40%</strong> (Red): Major bottleneck"
+        ]
+      },
+      difficulty: {
+        title: "Item Difficulty (0.00 – 1.00)",
+        body: "Proportion of students who missed the questions in this skill (<code>1 - Mastery</code>). Higher values mean harder questions."
+      },
+      support: {
+        title: "Rule Support (0.000 – 1.000)",
+        body: "Fraction of all students whose answers contain both the antecedent and consequent of this rule."
+      },
+      confidence: {
+        title: "Rule Confidence (%)",
+        body: "Conditional probability that a student has or picks the consequent given they have or picked the antecedent."
+      },
+      lift: {
+        title: "Rule Lift (x)",
+        body: "How many times more likely the consequent is when the antecedent occurs compared to baseline:",
+        bullets: [
+          "<strong>1.00x</strong>: Independent (no relationship)",
+          "<strong>&gt; 1.00x</strong>: Positive statistical association"
+        ]
+      },
+      cohort_pct: {
+        title: "Cohort Share (%)",
+        body: "Percentage of all evaluated students grouped into this learning archetype by KMeans clustering."
+      },
+      test_score: {
+        title: "Test Score (%)",
+        body: "Percentage of questions answered correctly by this student on the selected test (or averaged across all saved tests)."
+      },
+      delta: {
+        title: "Progress (Δ)",
+        body: "Change in score percentage from the student's first saved test to their most recent saved test."
+      },
+      downstream: {
+        title: "Downstream Impact",
+        body: "Number of later skills in the prerequisite DAG that depend on this skill directly or indirectly."
+      },
+      pbis: {
+        title: "Point-Biserial Correlation (r_pb)",
+        body: "Measures whether getting this question right predicts a higher overall test score (-1.00 to +1.00):",
+        bullets: [
+          "<strong>≥ 0.30</strong> (Green): Strong — top scorers get it right, lower scorers miss it",
+          "<strong>0.15 – 0.29</strong> (Amber): Moderate — somewhat separates stronger vs. weaker students",
+          "<strong>&lt; 0.15</strong> (Red): Weak — too easy, too hard, or confusingly worded",
+          "<strong>&lt; 0.00</strong>: Warning — lower scorers got it right more often (check answer key!)"
+        ]
+      }
+    };
+
+    const irtPopover = document.getElementById("irt-popover");
+    let irtPinned = false;
+
+    function describeRuleTokens(tokens, ruleType) {
+      const cleaned = tokens.map(t => {
+        if (ruleType === "distractor_rules") {
+          const m = String(t).match(/^(.+)_Opt_(.+)$/);
+          return m ? `option ${m[2]} on ${m[1]}` : t;
+        }
+        return String(t).replace(/_(Correct|Missed|Error)$/i, "");
+      });
+      const joined = cleaned.map(x => `<code>${escapeHtml(x)}</code>`).join(" and ");
+      if (ruleType === "distractor_rules") return `picked ${joined}`;
+      if (ruleType === "question_mastery_rules") return `answered ${joined} correctly`;
+      return `missed ${joined}`;
+    }
+
+    function renderPopoverContent(target) {
+      const metricKey = target.dataset.metric || "irt";
+      const qid = target.dataset.qid;
+      if (metricKey === "pbis" && qid) {
+        const val = Number(target.dataset.val ?? 0);
+        const valStr = `${val >= 0 ? "+" : ""}${val.toFixed(2)}`;
+        let meaning = "";
+        if (val >= 0.30) {
+          meaning = `<strong>Strong (${valStr}):</strong> High-scoring students usually got <code>${escapeHtml(qid)}</code> right while low-scoring students usually missed it—this is a reliable, fair question.`;
+        } else if (val >= 0.15) {
+          meaning = `<strong>Moderate (${valStr}):</strong> Getting <code>${escapeHtml(qid)}</code> right somewhat tracks with higher overall test scores.`;
+        } else if (val >= 0.0) {
+          meaning = `<strong>Weak (${valStr}):</strong> High and low scorers performed similarly on <code>${escapeHtml(qid)}</code> (it may be too easy, too hard, or noisy).`;
+        } else {
+          meaning = `<strong>Negative (${valStr}):</strong> Low-scoring students got <code>${escapeHtml(qid)}</code> right more often than high-scoring students—check for trick wording or a miskeyed answer!`;
+        }
+        irtPopover.innerHTML = `<h4>${escapeHtml(qid)} Point-Biserial: ${valStr}</h4><div>${meaning}</div>`;
+        return;
+      }
+
+      const ruleIdx = target.dataset.ruleIdx;
+      if (ruleIdx !== undefined && reportData && reportData[activeRuleType]) {
+        const rule = reportData[activeRuleType][Number(ruleIdx)];
+        if (rule) {
+          const antePhrase = describeRuleTokens(rule.antecedent || [], activeRuleType);
+          const consPhrase = describeRuleTokens(rule.consequent || [], activeRuleType);
+          const nStudents = (reportData.meta && reportData.meta.num_students) || 0;
+          const supPct = ((rule.support || 0) * 100).toFixed(1);
+          const supCount = Math.round((rule.support || 0) * nStudents);
+          const confPct = ((rule.confidence || 0) * 100).toFixed(1);
+          const liftVal = (rule.lift || 0).toFixed(2);
+
+          if (metricKey === "support") {
+            irtPopover.innerHTML = `<h4>Support: ${(rule.support ?? 0).toFixed(3)}</h4><div><strong>${supPct}%</strong> of all students${nStudents ? ` (~${supCount} of ${nStudents})` : ""} both ${antePhrase} and ${consPhrase}.</div>`;
+            return;
+          }
+          if (metricKey === "confidence") {
+            irtPopover.innerHTML = `<h4>Confidence: ${confPct}%</h4><div>Among students who ${antePhrase}, <strong>${confPct}%</strong> also ${consPhrase}.</div>`;
+            return;
+          }
+          if (metricKey === "lift") {
+            const infCons = consPhrase.replace(/^picked /, "pick ").replace(/^answered /, "answer ").replace(/^missed /, "miss ");
+            irtPopover.innerHTML = `<h4>Lift: ${liftVal}x</h4><div>Students who ${antePhrase} are <strong>${liftVal}×</strong> more likely to also ${infCons} than a random student on this test.</div>`;
+            return;
+          }
+        }
+      }
+
+      // Dynamic SCC / Teaching Order metrics
+      const sccId = target.dataset.sccId;
+      if (sccId && reportData) {
+        const scc = (reportData.scc_micro_skills || []).find(s => s.scc_id === sccId);
+        const seqItem = (reportData.teaching_sequence || []).find(s => s.scc_id === sccId);
+        if (scc) {
+          const title = (scc.topic_summary || sccId).replace(/\s*\[.*?\]\s*$/, "");
+          const qStr = (scc.questions || []).join(", ");
+          const mPct = (scc.mastery_rate * 100).toFixed(1);
+          const dPct = ((scc.difficulty ?? 0) * 100).toFixed(1);
+          if (metricKey === "mastery") {
+            irtPopover.innerHTML = `<h4>${escapeHtml(sccId)} Mastery: ${mPct}%</h4><div>On <strong>${escapeHtml(title)}</strong> (<code>${escapeHtml(qStr)}</code>), students answered <strong>${mPct}%</strong> of questions correctly.</div>`;
+            return;
+          }
+          if (metricKey === "difficulty") {
+            irtPopover.innerHTML = `<h4>${escapeHtml(sccId)} Difficulty: ${(scc.difficulty ?? 0).toFixed(2)}</h4><div><strong>${dPct}%</strong> of responses on <strong>${escapeHtml(title)}</strong> (<code>${escapeHtml(qStr)}</code>) were missed (<code>1 - ${mPct}%</code>).</div>`;
+            return;
+          }
+          if (metricKey === "downstream" && seqItem) {
+            const cnt = seqItem.downstream_impact || 0;
+            irtPopover.innerHTML = cnt > 0
+              ? `<h4>Downstream Impact: ${cnt}</h4><div><strong>${escapeHtml(sccId)} (${escapeHtml(title)})</strong> is a prerequisite for <strong>${cnt}</strong> later skill${cnt === 1 ? "" : "s"}—mastering it unlocks those topics.</div>`
+              : `<h4>Terminal Skill</h4><div>No later skills in this exam depend on <strong>${escapeHtml(sccId)} (${escapeHtml(title)})</strong>.</div>`;
+            return;
+          }
+        }
+      }
+
+      // Dynamic Cohort %
+      const clusterId = target.dataset.clusterId;
+      if (clusterId !== undefined && reportData && reportData.clusters && reportData.clusters[clusterId]) {
+        const c = reportData.clusters[clusterId];
+        const total = (reportData.meta && reportData.meta.num_students) || 1;
+        const pct = ((c.count / total) * 100).toFixed(1);
+        irtPopover.innerHTML = `<h4>Cluster ${escapeHtml(clusterId)}: ${pct}%</h4><div><strong>${c.count}</strong> out of <strong>${total}</strong> students (<strong>${pct}%</strong>) belong to <strong>${escapeHtml(c.name)}</strong>.</div>`;
+        return;
+      }
+
+      // Dynamic Student metrics (IRT Ability, Test Score, Progress Delta)
+      const sid = target.dataset.sid;
+      if (sid) {
+        const rec = reportData && reportData.student_recommendations && reportData.student_recommendations[sid];
+        const m = reportData && reportData.student_metrics && reportData.student_metrics[sid];
+        const ov = overallStudents && overallStudents[sid];
+        const scoreKind = target.dataset.scoreKind;
+        const examName = target.dataset.examName;
+
+        if (metricKey === "irt") {
+          const val = target.dataset.val !== undefined
+            ? Number(target.dataset.val)
+            : (scoreKind === "avg" && ov ? ov.avg_theta : (rec ? rec.estimated_ability : 0));
+          const valStr = `${val >= 0 ? "+" : ""}${val.toFixed(2)}`;
+          const level = val >= 0.5 ? "above average (handles harder questions well)" : (val <= -0.5 ? "below average (missing easier/foundational items)" : "near the test average");
+          if (scoreKind === "avg" && ov) {
+            irtPopover.innerHTML = `<h4>Avg Ability (θ): ${valStr}</h4><div><strong>${escapeHtml(sid)}</strong> averages <strong>θ = ${valStr}</strong> across <strong>${ov.exams_taken}</strong> saved test${ov.exams_taken === 1 ? "" : "s"} (${level}).</div>`;
+          } else {
+            const where = examName ? ` on <strong>${escapeHtml(examName)}</strong>` : " on this test";
+            irtPopover.innerHTML = `<h4>IRT Ability (θ): ${valStr}</h4><div><strong>${escapeHtml(sid)}</strong> has <strong>θ = ${valStr}</strong>${where}, which is <strong>${level}</strong>, accounting for question difficulty.</div>`;
+          }
+          return;
+        }
+
+        if (metricKey === "test_score") {
+          if (scoreKind === "avg" && ov && ov.avg_accuracy != null) {
+            const avgPct = (ov.avg_accuracy * 100).toFixed(1);
+            const latPct = ov.latest_accuracy != null ? `${(ov.latest_accuracy * 100).toFixed(1)}%` : "—";
+            irtPopover.innerHTML = `<h4>Avg Score: ${avgPct}%</h4><div><strong>${escapeHtml(sid)}</strong> averaged <strong>${avgPct}%</strong> across <strong>${ov.exams_taken}</strong> saved test${ov.exams_taken === 1 ? "" : "s"} (latest: <strong>${latPct}</strong>).</div>`;
+            return;
+          }
+          if (scoreKind === "latest" && ov && ov.latest_accuracy != null) {
+            const latPct = (ov.latest_accuracy * 100).toFixed(1);
+            const latestExam = ov.history && ov.history.length ? ov.history[ov.history.length - 1].exam_name : "latest test";
+            irtPopover.innerHTML = `<h4>Latest Score: ${latPct}%</h4><div>On their most recent test (<strong>${escapeHtml(latestExam)}</strong>), <strong>${escapeHtml(sid)}</strong> scored <strong>${latPct}%</strong>.</div>`;
+            return;
+          }
+          const valPct = target.dataset.val || (m && m.accuracy != null ? (m.accuracy * 100).toFixed(1) : null);
+          if (valPct) {
+            const where = examName ? ` on <strong>${escapeHtml(examName)}</strong>` : " on this test";
+            irtPopover.innerHTML = `<h4>Test Score: ${valPct}%</h4><div><strong>${escapeHtml(sid)}</strong> answered <strong>${valPct}%</strong> of questions correctly${where}.</div>`;
+            return;
+          }
+        }
+
+        if (metricKey === "delta" && ov && ov.accuracy_delta != null && ov.history && ov.history.length >= 2) {
+          const dPct = `${ov.accuracy_delta >= 0 ? "+" : ""}${(ov.accuracy_delta * 100).toFixed(1)}%`;
+          const first = ov.history[0];
+          const last = ov.history[ov.history.length - 1];
+          const fPct = first.accuracy != null ? `${(first.accuracy * 100).toFixed(1)}%` : "—";
+          const lPct = last.accuracy != null ? `${(last.accuracy * 100).toFixed(1)}%` : "—";
+          irtPopover.innerHTML = `<h4>Progress (Δ): ${dPct}</h4><div><strong>${escapeHtml(sid)}</strong> changed by <strong>${dPct}</strong> from <strong>${escapeHtml(first.exam_name)}</strong> (${fPct}) to <strong>${escapeHtml(last.exam_name)}</strong> (${lPct}).</div>`;
+          return;
+        }
+      }
+
+      // Dynamic KPI bar metrics
+      if (reportData && reportData.meta) {
+        const meta = reportData.meta;
+        if (metricKey === "mean_acc") {
+          const pct = ((meta.mean_accuracy ?? 0) * 100).toFixed(1);
+          irtPopover.innerHTML = `<h4>Class Mean Accuracy: ${pct}%</h4><div>Across all <strong>${meta.num_students}</strong> students and <strong>${meta.num_questions}</strong> questions, the average score on this test is <strong>${pct}%</strong>.</div>`;
+          return;
+        }
+        if (metricKey === "class_theta") {
+          const thetas = Object.values(reportData.student_recommendations || {}).map(s => s.estimated_ability).filter(v => typeof v === "number");
+          const meanTh = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+          const thStr = `${meanTh >= 0 ? "+" : ""}${meanTh.toFixed(2)}`;
+          const aboveZero = thetas.filter(v => v >= 0).length;
+          irtPopover.innerHTML = `<h4>Mean IRT Ability (θ): ${thStr}</h4><div>Average difficulty-adjusted ability across all <strong>${thetas.length}</strong> students on this test (<strong>${aboveZero}</strong> at or above 0.00).</div>`;
+          return;
+        }
+        if (metricKey === "overall_acc" || metricKey === "overall_theta") {
+          const allS = Object.values(overallStudents || {});
+          const accs = allS.map(s => s.avg_accuracy).filter(v => v !== null && v !== undefined);
+          const thetas = allS.map(s => s.avg_theta).filter(v => typeof v === "number");
+          if (metricKey === "overall_acc") {
+            const pct = accs.length ? (accs.reduce((a, b) => a + b, 0) / accs.length * 100).toFixed(1) : "—";
+            irtPopover.innerHTML = `<h4>Overall Mean Score: ${pct}%</h4><div>Average accuracy across all <strong>${allS.length}</strong> students and <strong>${examsList.length}</strong> saved test${examsList.length === 1 ? "" : "s"}.</div>`;
+          } else {
+            const meanTh = thetas.length ? (thetas.reduce((a, b) => a + b, 0) / thetas.length) : 0;
+            const thStr = `${meanTh >= 0 ? "+" : ""}${meanTh.toFixed(2)}`;
+            irtPopover.innerHTML = `<h4>Overall Mean Ability (θ): ${thStr}</h4><div>Average IRT ability (θ) across all <strong>${allS.length}</strong> students and <strong>${examsList.length}</strong> saved test${examsList.length === 1 ? "" : "s"}.</div>`;
+          }
+          return;
+        }
+        if (metricKey === "tau") {
+          const tau = (meta.tau ?? 0).toFixed(2);
+          irtPopover.innerHTML = `<h4>Implication Threshold (τ): ${tau}</h4><div>Questions need at least <strong>${(Number(tau) * 100).toFixed(0)}%</strong> conditional mastery (<code>P(Q_i=1 | Q_j=1) ≥ ${tau}</code>), Lift ≥ 1.05, and Phi ≥ 0.05 to link as prerequisites.</div>`;
+          return;
+        }
+        if (metricKey === "lift") {
+          const rules = reportData.distractor_rules || [];
+          const topLift = rules.length ? Math.max(...rules.map(r => r.lift || 0)).toFixed(2) : "—";
+          irtPopover.innerHTML = `<h4>Top Distractor Lift: ${topLift}x</h4><div>The strongest wrong-answer pattern on this test has a <strong>${topLift}×</strong> lift—students picking that trap are ${topLift}× more likely to pick the linked wrong answer.</div>`;
+          return;
+        }
+      }
+
+      const info = METRIC_HELP[metricKey] || METRIC_HELP.irt;
+      const bulletsHtml = info.bullets ? `<ul>${info.bullets.map(b => `<li>${b}</li>`).join("")}</ul>` : "";
+      irtPopover.innerHTML = `<h4>${info.title}</h4><div>${info.body}</div>${bulletsHtml}`;
+    }
+
+    function positionIrtPopover(target) {
+      renderPopoverContent(target);
+      const rect = target.getBoundingClientRect();
+      irtPopover.classList.add("open");
+      const popW = irtPopover.offsetWidth || 300;
+      const popH = irtPopover.offsetHeight || 150;
+      let left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.left));
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popH - 8);
+      }
+      irtPopover.style.left = left + "px";
+      irtPopover.style.top = top + "px";
+    }
+
+    let popoverCloseTimer = null;
+
+    function cancelPopoverClose() {
+      if (popoverCloseTimer) {
+        clearTimeout(popoverCloseTimer);
+        popoverCloseTimer = null;
+      }
+    }
+
+    function schedulePopoverClose() {
+      cancelPopoverClose();
+      popoverCloseTimer = setTimeout(() => {
+        if (!irtPinned) irtPopover.classList.remove("open");
+      }, 180);
+    }
+
+    document.addEventListener("mouseover", (e) => {
+      if (irtPinned) return;
+      if (e.target.closest("#irt-popover")) {
+        cancelPopoverClose();
+        return;
+      }
+      const t = e.target.closest(".irt-info, .metric-info");
+      if (t) {
+        cancelPopoverClose();
+        positionIrtPopover(t);
+      }
+    });
+
+    document.addEventListener("mouseout", (e) => {
+      if (irtPinned) return;
+      const fromTrigger = e.target.closest(".irt-info, .metric-info");
+      const fromPopover = e.target.closest("#irt-popover");
+      if (fromTrigger || fromPopover) {
+        const to = e.relatedTarget;
+        if (to && (to.closest(".irt-info, .metric-info") || to.closest("#irt-popover"))) {
+          return;
+        }
+        schedulePopoverClose();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest(".irt-info, .metric-info");
+      if (t) {
+        e.stopPropagation();
+        irtPinned = !irtPinned || !irtPopover.classList.contains("open");
+        if (irtPinned) positionIrtPopover(t);
+        else irtPopover.classList.remove("open");
+      } else if (!e.target.closest("#irt-popover")) {
+        irtPinned = false;
+        irtPopover.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        irtPinned = false;
+        irtPopover.classList.remove("open");
+      }
+    });
+
+    // Theme toggle (Dark default / Light mode with Sun & Moon SVG icons)
+    const SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    const MOON_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeToggleBtn.innerHTML = MOON_ICON;
+        themeToggleBtn.title = "Switch to Dark Mode";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggleBtn.innerHTML = SUN_ICON;
+        themeToggleBtn.title = "Switch to Light Mode";
+      }
+      localStorage.setItem("kt_theme", theme);
+    }
+
+    applyTheme(localStorage.getItem("kt_theme") || "dark");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      applyTheme(isLight ? "dark" : "light");
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

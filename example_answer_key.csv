@@ -1,0 +1,13 @@
+question_id,correct_option,question_text,option_a,option_b,option_c,option_d
+Q01,B,Evaluate: 3 + 4 * 2,14,11,10,9
+Q02,C,Evaluate: 18 - 6 / 2,6,12,15,9
+Q03,A,Simplify: (-5) + (-3) * 2,-11,-16,1,11
+Q04,D,Evaluate: 2 * (5 + 3) - 4,10,14,8,12
+Q05,B,Solve for x: 2x - 5 = 11,3,8,6,16
+Q06,C,Solve for x: 3(x - 4) = 15,1,7,9,5
+Q07,A,Simplify: 5x - 2(x - 3),3x + 6,3x - 6,3x + 3,7x - 6
+Q08,D,Solve for x: -(x + 4) = 2x - 10,-2,6,14,2
+Q09,C,Find the area of a triangle with base 8 and height 5.,40,13,20,26
+Q10,B,A rectangle has perimeter 24 and width 4. What is its area?,96,32,20,16
+Q11,A,Solve for x: x^2 - 5x + 6 = 0 (positive roots),2 and 3,-2 and -3,1 and 6,-1 and 6
+Q12,D,"A car travels 60 mph for 1.5 hours, then 40 mph for 2 hours. Total distance?",130 miles,150 miles,100 miles,170 miles
