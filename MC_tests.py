@@ -851,25 +851,46 @@ class SCCTopicAutoLabeler:
         import urllib.request
         import urllib.error
 
+        # Load .env from workspace if present
+        env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+        if os.path.isfile(env_path):
+            with open(env_path, "r") as ef:
+                for line in ef:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
         openai_key = api_key or os.environ.get("OPENAI_API_KEY")
         gemini_key = api_key or os.environ.get("GEMINI_API_KEY")
 
         # 1. Gemini API
         if (provider in ["gemini", "auto"]) and gemini_key:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
-                headers = {"Content-Type": "application/json"}
-                data = json.dumps({
-                    "contents": [{"parts": [{"text": prompt + "\nRespond with valid JSON only."}]}],
-                    "generationConfig": {"response_mime_type": "application/json"}
-                }).encode("utf-8")
-                req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-                with urllib.request.urlopen(req, timeout=12) as response:
-                    res = json.loads(response.read().decode("utf-8"))
-                    text = res["candidates"][0]["content"]["parts"][0]["text"]
-                    return json.loads(text)
-            except Exception as e:
-                print(f"  [Notice] Gemini API call skipped/failed ({e}), using embedded semantic synthesizer.")
+            import time as _time
+            for _attempt in range(4):
+                try:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={gemini_key}"
+                    headers = {"Content-Type": "application/json"}
+                    data = json.dumps({
+                        "contents": [{"parts": [{"text": prompt + "\nRespond with valid JSON only."}]}],
+                        "generationConfig": {"response_mime_type": "application/json"}
+                    }).encode("utf-8")
+                    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+                    with urllib.request.urlopen(req, timeout=20) as response:
+                        res = json.loads(response.read().decode("utf-8"))
+                        text = res["candidates"][0]["content"]["parts"][0]["text"]
+                        return json.loads(text)
+                except urllib.error.HTTPError as e:
+                    if e.code == 429 and _attempt < 3:
+                        wait = 2 ** (_attempt + 1)
+                        print(f"  [Notice] Gemini 429 rate-limit; retrying in {wait}s (attempt {_attempt+1}/4)...")
+                        _time.sleep(wait)
+                        continue
+                    print(f"  [Notice] Gemini API call skipped/failed ({e}), using embedded semantic synthesizer.")
+                    break
+                except Exception as e:
+                    print(f"  [Notice] Gemini API call skipped/failed ({e}), using embedded semantic synthesizer.")
+                    break
 
         # 2. OpenAI API
         if (provider in ["openai", "auto"]) and openai_key:
@@ -895,8 +916,9 @@ class SCCTopicAutoLabeler:
             except Exception as e:
                 print(f"  [Notice] OpenAI API call skipped/failed ({e}), using embedded semantic synthesizer.")
 
-        # 3. Embedded Semantic Synthesizer Fallback (Offline / Zero-API Key Mode)
-        # Parses the prompt, tier, and distractor rules to construct rich, human-readable titles
+        # 3. Content-Aware Offline Fallback (Zero-API Key Mode)
+        if not gemini_key and not openai_key:
+            print("  [Notice] No GEMINI_API_KEY or OPENAI_API_KEY found; using offline content-aware fallback.")
         lines = prompt.splitlines()
         tier_line = next((l for l in lines if "Tier:" in l or "Hierarchy Tier:" in l), "Tier 1")
         tier_num = 1
@@ -905,31 +927,29 @@ class SCCTopicAutoLabeler:
                 tier_num = int(ch)
                 break
 
-        has_distractor = "Mined Distractor Association Rules" in prompt
-        if tier_num == 1:
-            skill = "Foundational Arithmetic & Equation Setup"
-            depth = "Recall / Core Comprehension"
-            misc = "Basic sign reversal or arithmetic miscalculation during initial equation setup."
-            remed = "Review basic integer operations and step-by-step variable isolation."
-        elif tier_num == 2:
-            if has_distractor and "Opt_B" in prompt:
-                skill = "Linear Equation Solving (Negative Sign Inversion)"
-                misc = "Systematically failing to distribute the negative sign across parentheses (Distractor B trap)."
-                remed = "Practice distributing negative signs through parentheses before isolating terms."
-            elif has_distractor and "Opt_C" in prompt:
-                skill = "Geometric Formulas & Area Scaling"
-                misc = "Confusing linear perimeter scaling with square area formulas (Distractor C trap)."
-                remed = "Draw reference figures and write out dimension units explicitly."
-            else:
-                skill = "Multi-Step Variable Elimination & Factoring"
-                misc = "Skipping intermediate substitution steps, resulting in calculation drops."
-                remed = "Work through guided 2-step substitution worksheets."
-            depth = "Application & Procedure"
+        # Extract actual question prompts / topic tags if present
+        q_prompts = []
+        q_tags = []
+        for l in lines:
+            m_p = re.search(r"Prompt:\s*([^|]+)", l)
+            if m_p:
+                q_prompts.append(m_p.group(1).strip())
+            m_t = re.search(r"Topic Tag:\s*([^|]+)", l)
+            if m_t:
+                q_tags.append(m_t.group(1).strip())
+
+        rule_lines = [l.strip("- ").strip() for l in lines if "=>" in l]
+        if q_tags:
+            skill = f"{q_tags[0]} (Tier {tier_num})"
+        elif q_prompts:
+            snippet = re.sub(r"\s*\(tags:.*?\)", "", q_prompts[0]).strip()
+            skill = snippet[:36] + ("…" if len(snippet) > 36 else "")
         else:
-            skill = "Multi-Step Non-Linear Synthesis"
-            depth = "Complex Synthesis & Deduction"
-            misc = "Applying 1-step linear heuristics to non-linear multi-constraint word problems."
-            remed = "Decompose multi-part synthesis problems into explicit sub-goals before calculating."
+            skill = f"Tier {tier_num} Skill"
+
+        depth = "Foundational" if tier_num == 1 else ("Intermediate Application" if tier_num == 2 else "Advanced Synthesis")
+        misc = f"Dominant distractor pattern: {rule_lines[0]}" if rule_lines else "No dominant distractor rule detected (offline fallback; set GEMINI_API_KEY for LLM diagnosis)."
+        remed = f"Review the underlying concept for Tier {tier_num} items before advancing."
 
         return {
             "micro_skill_name": skill,
@@ -956,7 +976,10 @@ class SCCTopicAutoLabeler:
         scc_titles: Dict[str, str] = {}
         scc_metadata: Dict[str, Dict[str, Any]] = {}
 
-        for scc in scc_list:
+        import time as _time
+        for _scc_i, scc in enumerate(scc_list):
+            if _scc_i > 0:
+                _time.sleep(0.5)  # Rate-limit guard: avoid 429 Too Many Requests
             prompt = cls.generate_llm_prompt(scc, questions_text=questions_text, distractor_rules=distractor_rules)
             llm_res = cls.call_llm(prompt, api_key=api_key, provider=provider)
 
@@ -2072,6 +2095,7 @@ class ExamStore:
         return report
 
     def list_exams(self) -> List[Dict[str, Any]]:
+        os.makedirs(self.exams_dir, exist_ok=True)
         exams = []
         for entry in os.listdir(self.exams_dir):
             meta_path = os.path.join(self.exams_dir, entry, "meta.json")
@@ -2107,7 +2131,8 @@ class ExamStore:
         responses_csv: str,
         answer_key_csv: str = "",
         use_llm: bool = False,
-        source_format: str = "standard"
+        source_format: str = "standard",
+        llm_api_key: Optional[str] = None
     ) -> Dict[str, Any]:
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "exam"
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -2136,7 +2161,7 @@ class ExamStore:
                 raise ValueError("Standard format requires both responses.csv and answer_key.csv.")
             dataset = ExamDataLoader.load_from_csv(resp_path, key_path)
 
-        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm)
+        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm, llm_api_key=llm_api_key)
         report = self._ensure_student_metrics(pipeline.to_dict())
 
         meta = {
@@ -2265,11 +2290,12 @@ def serve_dashboard(port: int = 8080) -> None:
                     answer_key_csv = body.get("answer_key_csv", "")
                     use_llm = bool(body.get("use_llm", False))
                     source_format = body.get("source_format", "standard")
+                    llm_api_key = (body.get("llm_api_key") or "").strip() or None
                     if not responses_csv.strip():
                         return self._send_json({"error": "Response CSV is required."}, status=400)
                     if source_format == "standard" and not answer_key_csv.strip():
                         return self._send_json({"error": "Both responses.csv and answer_key.csv are required for standard format."}, status=400)
-                    result = store.create_exam(name, responses_csv, answer_key_csv, use_llm=use_llm, source_format=source_format)
+                    result = store.create_exam(name, responses_csv, answer_key_csv, use_llm=use_llm, source_format=source_format, llm_api_key=llm_api_key)
                     return self._send_json(result, status=201)
                 except Exception as e:
                     return self._send_json({"error": str(e)}, status=500)
@@ -2378,6 +2404,7 @@ class ExamStore:
         return report
 
     def list_exams(self) -> List[Dict[str, Any]]:
+        os.makedirs(self.exams_dir, exist_ok=True)
         exams = []
         for entry in os.listdir(self.exams_dir):
             meta_path = os.path.join(self.exams_dir, entry, "meta.json")
@@ -2413,7 +2440,8 @@ class ExamStore:
         responses_csv: str,
         answer_key_csv: str = "",
         use_llm: bool = False,
-        source_format: str = "standard"
+        source_format: str = "standard",
+        llm_api_key: Optional[str] = None
     ) -> Dict[str, Any]:
         slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_") or "exam"
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -2442,7 +2470,7 @@ class ExamStore:
                 raise ValueError("Standard format requires both responses.csv and answer_key.csv.")
             dataset = ExamDataLoader.load_from_csv(resp_path, key_path)
 
-        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm)
+        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm, llm_api_key=llm_api_key)
         report = self._ensure_student_metrics(pipeline.to_dict())
 
         meta = {
@@ -2571,11 +2599,12 @@ def serve_dashboard(port: int = 8080) -> None:
                     answer_key_csv = body.get("answer_key_csv", "")
                     use_llm = bool(body.get("use_llm", False))
                     source_format = body.get("source_format", "standard")
+                    llm_api_key = (body.get("llm_api_key") or "").strip() or None
                     if not responses_csv.strip():
                         return self._send_json({"error": "Response CSV is required."}, status=400)
                     if source_format == "standard" and not answer_key_csv.strip():
                         return self._send_json({"error": "Both responses.csv and answer_key.csv are required for standard format."}, status=400)
-                    result = store.create_exam(name, responses_csv, answer_key_csv, use_llm=use_llm, source_format=source_format)
+                    result = store.create_exam(name, responses_csv, answer_key_csv, use_llm=use_llm, source_format=source_format, llm_api_key=llm_api_key)
                     return self._send_json(result, status=201)
                 except Exception as e:
                     return self._send_json({"error": str(e)}, status=500)
@@ -2691,7 +2720,7 @@ def main():
             print(f"Exported sample CSVs to: {resp_p}, {key_p}")
 
         use_llm = getattr(args, "llm_label", False)
-        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm)
+        pipeline = ExamDiagnosticPipeline(dataset).run(use_llm_labeling=use_llm, llm_api_key=llm_api_key)
         print("\n" + pipeline.generate_summary_text())
 
         out_md = getattr(args, "output_md", "diagnostic_report.md")
