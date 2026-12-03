@@ -1,0 +1,21 @@
+question_id,correct_option,question_text,option_a,option_b,option_c,option_d
+Q01,B,Which of the following is an assumption of Linear Regression?,High multicollinearity,Little or no autocorrelation,Heteroscedasticity,All of the mentioned
+Q02,C,"In a perfectly fitted regression model, the sum of residuals (errors) should be:",Maximum,Minimum,Zero,Unknown
+Q03,A,Which distance metric is specifically used for categorical variables or strings of equal length?,Hamming Distance,Euclidean Distance,Manhattan Distance,Minkowski Distance
+Q04,C,Supervised learning can be split into which two main categories?,Classification,Regression,Both A & B,None of the mentioned
+Q05,B,Which of the following is an ensemble learning method based on decision trees?,Support Vector Machine,Random Forest,K-Nearest Neighbors,Logistic Regression
+Q06,A,"The process of combining multiple classifiers to improve prediction (e.g., Bagging or Boosting) is called:",Voting,Clustering,Dimensionality Reduction,Feature Engineering
+Q07,A,"In a Confusion Matrix, what is the value of the error for a perfect classifier?",Zero,One,0.5,Depends on the dataset
+Q08,C,Which visualization tool is most effective for identifying correlations between two continuous variables?,Bar Chart,Box Plot,Scatter Plot,Histogram
+Q09,A,"In a scatter plot, individual data observations are represented as:",Points,Lines,Bars,Areas
+Q10,B,Which measure of central tendency is most sensitive to outliers?,Median,Mean,Mode,Range
+Q11,B,"In regression analysis, the output (dependent variable) is typically:",A category,A real number,A boolean,An image
+Q12,C,The process of identifying the most relevant variables to use in a model is known as:,Data cleaning,Column dropping,Feature selection,Normalization
+Q13,B,Which technique is used to predict a continuous numerical value?,Classification,Regression,Clustering,Association
+Q14,C,Analysis that involves data points collected or recorded at specific time intervals is called:,Linear Analysis,Binary Analysis,Time Series,Discrete Analysis
+Q15,B,Which of the following is actually a classification algorithm despite its name?,Linear Regression,Logistic Regression,Multiple Regression,Polynomial Regression
+Q16,C,Hyperparameters are best described as:,Data labels,Input features,Parameters of the ML algorithm set before training,The final weights of a model
+Q17,B,(True/False): Logistic regression is used for predicting continuous outcomes.,True,False,,
+Q18,C,"In a confusion matrix, where are the ""Correct Predictions"" located?",In the first row,In the upper diagonal,Along the main diagonal,In the last column
+Q19,B,What is the formula for Precision?,TP / (TP + FN),TP / (TP + FP),TN / (TN + FP),(TP + TN) / Total
+Q20,B,"In Support Vector Machines (SVM), the data points closest to the hyperplane that help define the margin are called:",Outliers,Support vectors,Clusters,Centroids
