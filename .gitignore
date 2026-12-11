@@ -19,3 +19,7 @@ diagnostic_report.json
 diagnostic_report.md
 student_recommendations.json
 benchmark_report.json
+
+# Submission archives & video recordings
+*.zip
+*.mov

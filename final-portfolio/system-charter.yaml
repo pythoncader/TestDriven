@@ -1,0 +1,13 @@
+question: "What prerequisite skills should be taught first, based on the student responses to the exam?"
+domain_boundary: "Multiple-choice exams, NOT open-ended questions, longitudinal tracking of exams, or medical advice."
+decision_owner: "Instructor"
+users: ["Instructors", "TAs"]
+affected_parties: ["students"]
+intended_use: "Diagnosis of student understanding, topic prioritization, and evaluation of effectiveness of the test."
+prohibited_uses: ["claiming causal proof from observational rules", "automated grading decisions", "student placement"]
+central_claim: "Knowledge Space Theory implication graphs, combined with distractor association rules and IRT ability clustering identify actionable prerequisite bottlenecks and shared misconceptions."
+proposed_action: "Reteach foundational skills in SCCs with low mastery."
+final_supported_status: "N = 651 students evaluated support formative instructional prioritization on this biology exam, but causal effectiveness of intervention remains unverified without testing."
+stop_condition: "Sample size less than 20 students for reliable estimates of implication and lift, adding missing/mismatched answer key."
+revision_trigger: "An instructor flags a mislabeled skill/SCC or post-intervention exam scores fail to improve."
+
